@@ -1,1 +1,45 @@
-# clinic-management-webforms
+# Quản lý phòng khám mini
+
+Ứng dụng web quản lý phòng khám: tiếp nhận bệnh nhân, khám bệnh, kê đơn thuốc và báo cáo thống kê.
+
+> Dự án đang được xây dựng. Dữ liệu hoàn toàn giả lập, không dùng dữ liệu bệnh nhân thật.
+
+## Công nghệ
+
+- C#, ASP.NET Web Forms trên .NET Framework 4.8
+- ADO.NET và stored procedure, SQL Server LocalDB
+- Bootstrap 5, jQuery
+
+## Cài đặt
+
+Cần có Windows và Visual Studio 2022 (workload **ASP.NET and web development**, kèm SQL Server Express LocalDB).
+
+1. Clone repo:
+
+   ```powershell
+   git clone https://github.com/AndrewNguyenITVN/clinic-management-webforms.git
+   cd clinic-management-webforms
+   ```
+
+2. Tạo file chuỗi kết nối từ bản mẫu. Thiếu file này trang web sẽ báo lỗi cấu hình.
+
+   ```powershell
+   Copy-Item ClinicManagement\ConnectionStrings.config.sample ClinicManagement\ConnectionStrings.config
+   ```
+
+3. Mở `ClinicManagement.sln` bằng Visual Studio và nhấn **F5**.
+
+## Cấu trúc thư mục
+
+| Thư mục | Nội dung |
+|---|---|
+| `Account` | Đăng nhập, đăng xuất |
+| `TiepNhan` | Bệnh nhân, đăng ký khám |
+| `Kham` | Danh sách chờ, khám bệnh, đơn thuốc |
+| `BaoCao` | Báo cáo, biểu đồ |
+| `QuanTri` | Người dùng, thuốc, nhật ký |
+| `Models` | Các lớp dữ liệu |
+| `DAL` | Truy cập SQL Server |
+| `Services` | Nghiệp vụ, kiểm tra đầu vào |
+| `Infrastructure` | Thành phần dùng chung: băm mật khẩu, ghi log |
+| `Database` | Script SQL |

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chép file này thành ConnectionStrings.config rồi sửa Data Source nếu không dùng LocalDB. -->
+<connectionStrings>
+  <add name="ClinicDb"
+       connectionString="Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=ClinicDb;Integrated Security=True"
+       providerName="System.Data.SqlClient" />
+</connectionStrings>
