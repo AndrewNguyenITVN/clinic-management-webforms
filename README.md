@@ -27,11 +27,15 @@ Cần có Windows và Visual Studio 2022 (workload **ASP.NET and web development
    Copy-Item ClinicManagement\ConnectionStrings.config.sample ClinicManagement\ConnectionStrings.config
    ```
 
-3. Tạo database `ClinicDb`. Chạy lại lệnh này sẽ xóa toàn bộ dữ liệu cũ.
+3. Tạo database `ClinicDb`, stored procedure và dữ liệu mẫu. Chạy lại sẽ xóa toàn bộ dữ liệu cũ.
 
    ```powershell
    sqlcmd -S "(localdb)\MSSQLLocalDB" -d master -b -f 65001 -i ClinicManagement\Database\01_Schema.sql
+   sqlcmd -S "(localdb)\MSSQLLocalDB" -d ClinicDb -b -f 65001 -i ClinicManagement\Database\02_StoredProcedures.sql
+   sqlcmd -S "(localdb)\MSSQLLocalDB" -d ClinicDb -b -f 65001 -i ClinicManagement\Database\03_SeedData.sql
    ```
+
+   Ngày khám mẫu tính lùi từ ngày chạy script. Muốn có lại danh sách chờ của hôm nay thì chỉ cần chạy lại `03_SeedData.sql`.
 
 4. Mở `ClinicManagement.sln` bằng Visual Studio và nhấn **F5**.
 

@@ -1,0 +1,149 @@
+﻿/*
+  02_StoredProcedures.sql - Stored procedure cho bệnh nhân, khoa, bác sĩ.
+  Chạy lại nhiều lần được, không ảnh hưởng dữ liệu.
+
+  Cách chạy (tại thư mục chứa file .sln, sau 01_Schema.sql):
+  sqlcmd -S "(localdb)\MSSQLLocalDB" -d ClinicDb -b -f 65001 -i ClinicManagement\Database\02_StoredProcedures.sql
+
+  Tiền tố usp_ thay cho sp_: SQL Server tìm tên sp_ trong database master trước.
+*/
+USE ClinicDb;
+GO
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
+-- Tìm theo họ tên, mã BN hoặc số điện thoại; chỉ trả về đúng một trang.
+CREATE OR ALTER PROCEDURE dbo.usp_BenhNhan_TimKiem
+    @TuKhoa         NVARCHAR(100) = NULL,
+    @Trang          INT = 1,
+    @KichThuocTrang INT = 20,
+    @TongSoDong     INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SET @TuKhoa = LTRIM(RTRIM(ISNULL(@TuKhoa, N'')));
+    IF @Trang IS NULL OR @Trang < 1 SET @Trang = 1;
+    IF @KichThuocTrang IS NULL OR @KichThuocTrang NOT BETWEEN 1 AND 100 SET @KichThuocTrang = 20;
+
+    -- %, _ và [ là ký tự đặc biệt của LIKE; thêm \ để tìm đúng chữ người dùng gõ.
+    DECLARE @Mau NVARCHAR(210) =
+        REPLACE(REPLACE(REPLACE(REPLACE(@TuKhoa, N'\', N'\\'), N'%', N'\%'), N'_', N'\_'), N'[', N'\[') + N'%';
+
+    -- Collation CI_AI bỏ qua dấu: gõ "nguyen" vẫn ra "Nguyễn" (riêng đ và d vẫn khác nhau).
+    SELECT @TongSoDong = COUNT(*)
+    FROM dbo.BenhNhan
+    WHERE @TuKhoa = N''
+       OR MaBN LIKE @Mau ESCAPE N'\'
+       OR SoDienThoai LIKE @Mau ESCAPE N'\'
+       OR HoTen COLLATE Latin1_General_100_CI_AI LIKE N'%' + @Mau ESCAPE N'\';
+
+    SELECT BenhNhanId, MaBN, HoTen, NgaySinh, GioiTinh, SoDienThoai, DiaChi, SoTheBHYT, NgayTao
+    FROM dbo.BenhNhan
+    WHERE @TuKhoa = N''
+       OR MaBN LIKE @Mau ESCAPE N'\'
+       OR SoDienThoai LIKE @Mau ESCAPE N'\'
+       OR HoTen COLLATE Latin1_General_100_CI_AI LIKE N'%' + @Mau ESCAPE N'\'
+    ORDER BY BenhNhanId DESC    -- cột duy nhất, để không dòng nào bị lặp hay sót giữa các trang
+    OFFSET (@Trang - 1) * @KichThuocTrang ROWS
+    FETCH NEXT @KichThuocTrang ROWS ONLY;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_BenhNhan_LayTheoId
+    @BenhNhanId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT BenhNhanId, MaBN, HoTen, NgaySinh, GioiTinh, SoDienThoai, DiaChi, SoTheBHYT, NgayTao
+    FROM dbo.BenhNhan
+    WHERE BenhNhanId = @BenhNhanId;
+END
+GO
+
+-- Thêm bệnh nhân, tự sinh mã tiếp theo và trả về qua tham số OUTPUT.
+CREATE OR ALTER PROCEDURE dbo.usp_BenhNhan_Them
+    @HoTen        NVARCHAR(100),
+    @NgaySinh     DATE,
+    @GioiTinh     NVARCHAR(5),
+    @SoDienThoai  VARCHAR(15),
+    @DiaChi       NVARCHAR(200) = NULL,
+    @SoTheBHYT    VARCHAR(15) = NULL,
+    @BenhNhanId   INT OUTPUT,
+    @MaBN         VARCHAR(10) OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;    -- có lỗi thì tự rollback cả transaction
+
+    BEGIN TRANSACTION;
+
+    -- UPDLOCK, HOLDLOCK giữ khóa đến khi COMMIT: hai người thêm cùng lúc
+    -- phải chờ nhau, nên không thể nhận cùng một số.
+    DECLARE @So INT;
+    SELECT @So = ISNULL(MAX(CAST(SUBSTRING(MaBN, 3, 8) AS INT)), 0) + 1
+    FROM dbo.BenhNhan WITH (UPDLOCK, HOLDLOCK);
+
+    SET @MaBN = 'BN' + FORMAT(@So, '000000');
+
+    INSERT INTO dbo.BenhNhan (MaBN, HoTen, NgaySinh, GioiTinh, SoDienThoai, DiaChi, SoTheBHYT)
+    VALUES (@MaBN, @HoTen, @NgaySinh, @GioiTinh, @SoDienThoai, @DiaChi, @SoTheBHYT);
+
+    SET @BenhNhanId = SCOPE_IDENTITY();
+
+    COMMIT TRANSACTION;
+END
+GO
+
+-- Không có tham số MaBN: mã bệnh nhân không được đổi.
+-- Không SET NOCOUNT ON để ExecuteNonQuery trả về số dòng đã sửa (0 = không tìm thấy).
+CREATE OR ALTER PROCEDURE dbo.usp_BenhNhan_Sua
+    @BenhNhanId   INT,
+    @HoTen        NVARCHAR(100),
+    @NgaySinh     DATE,
+    @GioiTinh     NVARCHAR(5),
+    @SoDienThoai  VARCHAR(15),
+    @DiaChi       NVARCHAR(200) = NULL,
+    @SoTheBHYT    VARCHAR(15) = NULL
+AS
+BEGIN
+    UPDATE dbo.BenhNhan
+    SET HoTen = @HoTen,
+        NgaySinh = @NgaySinh,
+        GioiTinh = @GioiTinh,
+        SoDienThoai = @SoDienThoai,
+        DiaChi = @DiaChi,
+        SoTheBHYT = @SoTheBHYT
+    WHERE BenhNhanId = @BenhNhanId;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_Khoa_LayTatCa
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT KhoaId, TenKhoa
+    FROM dbo.Khoa
+    ORDER BY TenKhoa;
+END
+GO
+
+-- Chỉ trả về Id và họ tên, không để lộ cột mật khẩu.
+CREATE OR ALTER PROCEDURE dbo.usp_NguoiDung_LayBacSiTheoKhoa
+    @KhoaId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT nd.NguoiDungId, nd.HoTen
+    FROM dbo.NguoiDung nd
+    INNER JOIN dbo.VaiTro vt ON vt.VaiTroId = nd.VaiTroId
+    WHERE vt.TenVaiTro = 'BacSi'
+      AND nd.KhoaId = @KhoaId
+      AND nd.DangHoatDong = 1
+    ORDER BY nd.HoTen;
+END
+GO

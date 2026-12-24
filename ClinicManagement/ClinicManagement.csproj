@@ -117,6 +117,8 @@
     <Content Include="Content\bootstrap.rtl.min.css" />
     <Content Include="Content\Site.css" />
     <Content Include="Database\01_Schema.sql" />
+    <Content Include="Database\02_StoredProcedures.sql" />
+    <Content Include="Database\03_SeedData.sql" />
     <Content Include="Default.aspx" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
