@@ -1,5 +1,5 @@
 ﻿/*
-  02_StoredProcedures.sql - Stored procedure cho bệnh nhân, khoa, bác sĩ.
+  02_StoredProcedures.sql - Stored procedure cho bệnh nhân, khoa, bác sĩ, thống kê.
   Chạy lại nhiều lần được, không ảnh hưởng dữ liệu.
 
   Cách chạy (tại thư mục chứa file .sln, sau 01_Schema.sql):
@@ -145,5 +145,26 @@ BEGIN
       AND nd.KhoaId = @KhoaId
       AND nd.DangHoatDong = 1
     ORDER BY nd.HoTen;
+END
+GO
+
+-- Ba số liệu của trang chủ, gộp trong một lần gọi. Không tính lượt đã hủy (TrangThai = 3).
+CREATE OR ALTER PROCEDURE dbo.usp_TrangChu_LaySoLieu
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @HomNay DATE = CAST(SYSDATETIME() AS DATE);
+    DECLARE @NgayMai DATE = DATEADD(DAY, 1, @HomNay);
+    DECLARE @DauThang DATE = DATEFROMPARTS(YEAR(@HomNay), MONTH(@HomNay), 1);
+
+    -- So sánh theo khoảng thay vì CAST(NgayKham AS DATE) = @HomNay để dùng tốt index trên NgayKham.
+    SELECT
+        (SELECT COUNT(*) FROM dbo.LuotKham
+         WHERE NgayKham >= @HomNay AND NgayKham < @NgayMai AND TrangThai <> 3) AS LuotKhamHomNay,
+        (SELECT COUNT(*) FROM dbo.LuotKham
+         WHERE NgayKham >= @HomNay AND NgayKham < @NgayMai AND TrangThai = 0) AS DangCho,
+        (SELECT COUNT(*) FROM dbo.BenhNhan
+         WHERE NgayTao >= @DauThang AND NgayTao < @NgayMai) AS BenhNhanMoiTrongThang;
 END
 GO

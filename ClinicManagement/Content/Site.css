@@ -1,21 +1,6 @@
-﻿/* Wrapping element */
-/* Set some basic padding to keep content from hitting the edges */
-.body-content {
-    margin-top: 15px;
-    padding-left: 15px;
-    padding-right: 15px;
-}
+﻿/* CSS riêng của dự án. Ưu tiên lớp có sẵn của Bootstrap, chỉ thêm ở đây khi cần. */
 
-/* Set widths on the form inputs since otherwise they're 100% wide */
-input,
-select,
-textarea {
-    max-width: 280px;
-}
-
-/* Responsive: Portrait tablets and up */
-@media screen and (min-width: 768px) {
-    .body-content {
-        padding: 0;
-    }
+/* Số trong các ô thống kê có độ rộng bằng nhau, thẳng hàng khi đặt cạnh nhau */
+.card .display-5 {
+    font-variant-numeric: tabular-nums;
 }
