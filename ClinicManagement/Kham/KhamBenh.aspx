@@ -166,7 +166,9 @@
                         </asp:GridView>
                     </div>
                     <p class="text-end fw-semibold mt-2">Tổng tiền: <asp:Literal ID="litTongTien" runat="server" Mode="Encode" EnableViewState="false" /></p>
-                    <p class="mb-0">Lời dặn: <asp:Literal ID="litLoiDan" runat="server" Mode="Encode" EnableViewState="false" /></p>
+                    <p>Lời dặn: <asp:Literal ID="litLoiDan" runat="server" Mode="Encode" EnableViewState="false" /></p>
+                    <a class="btn btn-outline-primary" target="_blank" rel="noopener"
+                        href="<%: ResolveUrl("~/Kham/InDonThuoc?id=" + LuotKhamDangXem.LuotKhamId) %>">In đơn thuốc</a>
                 </asp:Panel>
             </div>
         </div>

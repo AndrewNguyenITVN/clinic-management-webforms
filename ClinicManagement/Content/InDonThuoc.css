@@ -1,0 +1,132 @@
+﻿/* Bản in đơn thuốc khổ A5. Không dùng chung với Site.css vì trang in không cần Bootstrap. */
+
+@page {
+    size: A5 portrait;      /* 148 x 210 mm */
+    margin: 10mm;
+}
+
+body {
+    margin: 0;
+    background: #e9ecef;
+    color: #000;
+    font: 11pt/1.4 Arial, sans-serif;
+}
+
+/* Trên màn hình: hiện như một tờ A5, lề 10mm giống lúc in */
+.to-giay {
+    box-sizing: border-box;
+    width: 148mm;
+    max-width: 100%;
+    min-height: 210mm;
+    margin: 0 auto 1rem;
+    padding: 10mm;
+    background: #fff;
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.3);
+}
+
+.thanh-nut {
+    padding: 1rem;
+    text-align: center;
+}
+
+.thanh-nut button,
+.thanh-nut a {
+    display: inline-block;
+    margin: 0 0.25rem;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid #0d6efd;
+    border-radius: 0.25rem;
+    background: #fff;
+    color: #0d6efd;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.thanh-nut button {
+    background: #0d6efd;
+    color: #fff;
+}
+
+header {
+    font-size: 10pt;
+}
+
+h1 {
+    margin: 4mm 0 0;
+    font-size: 16pt;
+    text-align: center;
+}
+
+p {
+    margin: 0 0 1mm;
+}
+
+.ma-don {
+    margin-bottom: 3mm;
+    text-align: center;
+}
+
+.cach {
+    margin-left: 8mm;
+}
+
+table {
+    width: 100%;
+    margin: 3mm 0;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 1.2mm 1.5mm;
+    border: 1px solid #000;
+    text-align: left;
+    vertical-align: top;
+}
+
+.chu-ky {
+    width: 60mm;
+    margin: 4mm 0 0 auto;
+    text-align: center;
+}
+
+.cho-ky {
+    height: 18mm;
+}
+
+footer {
+    margin-top: 5mm;
+    font-size: 8pt;
+    font-style: italic;
+    text-align: center;
+}
+
+@media print {
+    .thanh-nut {
+        display: none;
+    }
+
+    body {
+        background: none;
+    }
+
+    /* Khổ giấy và lề đã do @page quy định */
+    .to-giay {
+        width: auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+    }
+
+    /* Đơn dài hơn một trang: lặp lại tiêu đề bảng, không cắt đôi dòng thuốc và phần chữ ký */
+    thead {
+        display: table-header-group;
+    }
+
+    tr,
+    .chu-ky {
+        break-inside: avoid;
+    }
+}
