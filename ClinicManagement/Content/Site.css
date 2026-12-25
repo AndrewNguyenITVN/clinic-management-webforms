@@ -5,6 +5,12 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* Chart.js cần khung có chiều cao cố định và position: relative để tự co giãn */
+.khung-bieu-do {
+    position: relative;
+    height: 300px;
+}
+
 /* Thanh số trang của GridView: Web Forms sinh ra một bảng con nằm trong dòng cuối */
 .phan-trang > td {
     padding: 0.75rem;

@@ -125,6 +125,8 @@
     <Content Include="Default.aspx" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
+    <Content Include="Scripts\bao-cao.js" />
+    <Content Include="Scripts\chart.umd.js" />
     <Content Include="Scripts\bootstrap.bundle.js" />
     <Content Include="Scripts\bootstrap.bundle.min.js" />
     <Content Include="Scripts\bootstrap.esm.js" />
@@ -181,6 +183,7 @@
     <Content Include="Scripts\WebForms\WebParts.js" />
     <Content Include="Scripts\WebForms\WebUIValidation.js" />
     <Content Include="Site.Master" />
+    <Content Include="BaoCao\TongQuan.aspx" />
     <Content Include="Kham\DanhSachCho.aspx" />
     <Content Include="Kham\InDonThuoc.aspx" />
     <Content Include="Kham\KhamBenh.aspx" />
@@ -239,6 +242,7 @@
     <Compile Include="Models\LuotKham.cs" />
     <Compile Include="Models\NguoiDung.cs" />
     <Compile Include="Models\NhatKyTruyCap.cs" />
+    <Compile Include="Models\SoLieuBaoCao.cs" />
     <Compile Include="Models\SoLieuTrangChu.cs" />
     <Compile Include="Models\Thuoc.cs" />
     <Compile Include="Models\TrangThaiLuotKham.cs" />
@@ -257,6 +261,13 @@
     </Compile>
     <Compile Include="Site.Master.designer.cs">
       <DependentUpon>Site.Master</DependentUpon>
+    </Compile>
+    <Compile Include="BaoCao\TongQuan.aspx.cs">
+      <DependentUpon>TongQuan.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="BaoCao\TongQuan.aspx.designer.cs">
+      <DependentUpon>TongQuan.aspx</DependentUpon>
     </Compile>
     <Compile Include="Kham\DanhSachCho.aspx.cs">
       <DependentUpon>DanhSachCho.aspx</DependentUpon>
@@ -303,7 +314,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="BaoCao\" />
     <Folder Include="QuanTri\" />
   </ItemGroup>
   <ItemGroup>

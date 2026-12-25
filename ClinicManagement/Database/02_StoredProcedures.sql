@@ -487,6 +487,76 @@ BEGIN
 END
 GO
 
+-- Ba procedure báo cáo dưới đây tính cả hai ngày đầu và cuối, không tính lượt đã hủy (TrangThai = 3).
+
+-- Mỗi ngày trong khoảng một dòng, kể cả ngày không có lượt khám nào.
+CREATE OR ALTER PROCEDURE dbo.usp_BaoCao_LuotKhamTheoNgay
+    @TuNgay  DATE,
+    @DenNgay DATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- CTE đệ quy sinh ra danh sách ngày, vì bảng LuotKham không có dòng nào cho ngày vắng khách.
+    WITH CacNgay AS
+    (
+        SELECT @TuNgay AS Ngay
+        UNION ALL
+        SELECT DATEADD(DAY, 1, Ngay) FROM CacNgay WHERE Ngay < @DenNgay
+    )
+    -- COUNT(l.LuotKhamId) bỏ qua NULL nên ngày trống ra 0; COUNT(*) sẽ ra 1.
+    SELECT n.Ngay, COUNT(l.LuotKhamId) AS SoLuot
+    FROM CacNgay n
+    LEFT JOIN dbo.LuotKham l
+        ON l.NgayKham >= n.Ngay AND l.NgayKham < DATEADD(DAY, 1, n.Ngay)
+       AND l.TrangThai <> 3     -- đặt ở ON; đặt ở WHERE thì ngày trống bị loại mất
+    GROUP BY n.Ngay
+    ORDER BY n.Ngay
+    OPTION (MAXRECURSION 366);  -- mặc định chỉ cho 100 lần lặp
+END
+GO
+
+-- Mỗi khoa một dòng, kể cả khoa không có lượt khám nào.
+CREATE OR ALTER PROCEDURE dbo.usp_BaoCao_LuotKhamTheoKhoa
+    @TuNgay  DATE,
+    @DenNgay DATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT k.TenKhoa, COUNT(l.LuotKhamId) AS SoLuot
+    FROM dbo.Khoa k
+    LEFT JOIN dbo.LuotKham l
+        ON l.KhoaId = k.KhoaId
+       AND l.NgayKham >= @TuNgay AND l.NgayKham < DATEADD(DAY, 1, @DenNgay)
+       AND l.TrangThai <> 3
+    GROUP BY k.KhoaId, k.TenKhoa
+    ORDER BY k.TenKhoa;
+END
+GO
+
+-- 10 thuốc có mặt trong nhiều đơn nhất. Xếp theo số đơn, không theo số lượng,
+-- vì đơn vị khác nhau: một tuýp kem không so được với 30 viên thuốc.
+CREATE OR ALTER PROCEDURE dbo.usp_BaoCao_TopThuoc
+    @TuNgay  DATE,
+    @DenNgay DATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT TOP (10) t.TenThuoc, t.DonViTinh,
+           COUNT(DISTINCT c.DonThuocId) AS SoDon, SUM(c.SoLuong) AS TongSoLuong
+    FROM dbo.ChiTietDonThuoc c
+    INNER JOIN dbo.DonThuoc d ON d.DonThuocId = c.DonThuocId
+    INNER JOIN dbo.LuotKham l ON l.LuotKhamId = d.LuotKhamId
+    INNER JOIN dbo.Thuoc t ON t.ThuocId = c.ThuocId
+    WHERE l.NgayKham >= @TuNgay AND l.NgayKham < DATEADD(DAY, 1, @DenNgay)
+      AND l.TrangThai <> 3
+    GROUP BY t.ThuocId, t.TenThuoc, t.DonViTinh
+    ORDER BY SoDon DESC, TongSoLuong DESC, t.TenThuoc;
+END
+GO
+
 -- Dùng khi đăng nhập. Đây là procedure duy nhất trả về hash và salt.
 CREATE OR ALTER PROCEDURE dbo.usp_NguoiDung_LayTheoTenDangNhap
     @TenDangNhap VARCHAR(50)

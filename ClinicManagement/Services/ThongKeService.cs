@@ -1,4 +1,5 @@
-﻿using ClinicManagement.DAL;
+﻿using System;
+using ClinicManagement.DAL;
 using ClinicManagement.Models;
 
 namespace ClinicManagement.Services
@@ -6,11 +7,45 @@ namespace ClinicManagement.Services
     /// <summary>Số liệu cho trang chủ và báo cáo.</summary>
     public class ThongKeService
     {
+        public const int SoNgayBaoCaoToiDa = 366;
+
         private readonly ThongKeRepository _repository = new ThongKeRepository();
 
         public SoLieuTrangChu LaySoLieuTrangChu()
         {
             return _repository.LaySoLieuTrangChu();
+        }
+
+        /// <summary>
+        /// Số liệu báo cáo, tính cả hai ngày đầu và cuối, không tính lượt đã hủy.
+        /// Khoảng ngày sai thì ném DuLieuKhongHopLeException.
+        /// </summary>
+        public SoLieuBaoCao LaySoLieuBaoCao(DateTime tuNgay, DateTime denNgay)
+        {
+            KiemTraKhoangNgay(tuNgay, denNgay);
+
+            return new SoLieuBaoCao
+            {
+                TheoNgay = _repository.LayLuotKhamTheoNgay(tuNgay, denNgay),
+                TheoKhoa = _repository.LayLuotKhamTheoKhoa(tuNgay, denNgay),
+                TopThuoc = _repository.LayTopThuoc(tuNgay, denNgay)
+            };
+        }
+
+        private static void KiemTraKhoangNgay(DateTime tuNgay, DateTime denNgay)
+        {
+            if (tuNgay > denNgay)
+            {
+                throw new DuLieuKhongHopLeException("Từ ngày phải trước hoặc bằng đến ngày.");
+            }
+            if (denNgay > DateTime.Today)
+            {
+                throw new DuLieuKhongHopLeException("Đến ngày không được sau hôm nay.");
+            }
+            if ((denNgay - tuNgay).Days + 1 > SoNgayBaoCaoToiDa)
+            {
+                throw new DuLieuKhongHopLeException("Khoảng ngày tối đa " + SoNgayBaoCaoToiDa + " ngày.");
+            }
         }
     }
 }
