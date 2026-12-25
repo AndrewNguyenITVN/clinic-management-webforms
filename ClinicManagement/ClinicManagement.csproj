@@ -181,6 +181,7 @@
     <Content Include="Scripts\WebForms\WebUIValidation.js" />
     <Content Include="Site.Master" />
     <Content Include="TiepNhan\BenhNhan.aspx" />
+    <Content Include="TiepNhan\BenhNhanSua.aspx" />
     <Content Include="Web.config" />
     <Content Include="Bundle.config" />
   </ItemGroup>
@@ -234,6 +235,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\AuthService.cs" />
     <Compile Include="Services\BenhNhanService.cs" />
+    <Compile Include="Services\DuLieuKhongHopLeException.cs" />
     <Compile Include="Services\ThongKeService.cs" />
     <Compile Include="Site.Master.cs">
       <DependentUpon>Site.Master</DependentUpon>
@@ -246,8 +248,15 @@
       <DependentUpon>BenhNhan.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="TiepNhan\BenhNhanSua.aspx.cs">
+      <DependentUpon>BenhNhanSua.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="TiepNhan\BenhNhan.aspx.designer.cs">
       <DependentUpon>BenhNhan.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="TiepNhan\BenhNhanSua.aspx.designer.cs">
+      <DependentUpon>BenhNhanSua.aspx</DependentUpon>
     </Compile>
   </ItemGroup>
   <ItemGroup>

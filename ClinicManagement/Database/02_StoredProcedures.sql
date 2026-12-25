@@ -63,6 +63,23 @@ BEGIN
 END
 GO
 
+-- Những người đang dùng một số điện thoại, để cảnh báo trước khi lưu.
+-- @BoQuaId là người đang được sửa: không tự báo trùng với chính mình.
+CREATE OR ALTER PROCEDURE dbo.usp_BenhNhan_LayTheoSoDienThoai
+    @SoDienThoai VARCHAR(15),
+    @BoQuaId     INT = 0
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT TOP (5) BenhNhanId, MaBN, HoTen, NgaySinh, GioiTinh, SoDienThoai, DiaChi, SoTheBHYT, NgayTao
+    FROM dbo.BenhNhan
+    WHERE SoDienThoai = @SoDienThoai
+      AND BenhNhanId <> @BoQuaId
+    ORDER BY BenhNhanId;
+END
+GO
+
 -- Thêm bệnh nhân, tự sinh mã tiếp theo và trả về qua tham số OUTPUT.
 CREATE OR ALTER PROCEDURE dbo.usp_BenhNhan_Them
     @HoTen        NVARCHAR(100),

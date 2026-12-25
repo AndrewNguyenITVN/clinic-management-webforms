@@ -3,7 +3,10 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <h1 class="h3 mb-3">Bệnh nhân</h1>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Bệnh nhân</h1>
+        <a class="btn btn-success" runat="server" href="~/TiepNhan/BenhNhanSua">Thêm bệnh nhân</a>
+    </div>
 
     <%-- DefaultButton: nhấn Enter trong ô tìm cũng là bấm nút Tìm --%>
     <asp:Panel ID="pnlTimKiem" runat="server" DefaultButton="btnTim" CssClass="row g-2 mb-3">

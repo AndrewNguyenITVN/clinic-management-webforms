@@ -26,12 +26,7 @@ namespace ClinicManagement.DAL
             // Tham số OUTPUT chỉ có giá trị sau khi procedure chạy xong.
             tongSoDong = (int)thamSoTong.Value;
 
-            var danhSach = new List<BenhNhan>();
-            foreach (DataRow dong in bang.Rows)
-            {
-                danhSach.Add(ChuyenThanhBenhNhan(dong));
-            }
-            return danhSach;
+            return ChuyenThanhDanhSach(bang);
         }
 
         /// <summary>Trả về null nếu không có bệnh nhân này.</summary>
@@ -41,6 +36,19 @@ namespace ClinicManagement.DAL
                 new SqlParameter("@BenhNhanId", SqlDbType.Int) { Value = benhNhanId });
 
             return bang.Rows.Count == 0 ? null : ChuyenThanhBenhNhan(bang.Rows[0]);
+        }
+
+        /// <summary>
+        /// Lấy tối đa 5 người đang dùng số điện thoại này, trừ người có mã boQuaId.
+        /// Không có ai thì trả về danh sách rỗng.
+        /// </summary>
+        public List<BenhNhan> LayTheoSoDienThoai(string soDienThoai, int boQuaId)
+        {
+            DataTable bang = DbHelper.ExecuteDataTable("dbo.usp_BenhNhan_LayTheoSoDienThoai",
+                new SqlParameter("@SoDienThoai", SqlDbType.VarChar, 15) { Value = GiaTriSql(soDienThoai) },
+                new SqlParameter("@BoQuaId", SqlDbType.Int) { Value = boQuaId });
+
+            return ChuyenThanhDanhSach(bang);
         }
 
         /// <summary>Thêm bệnh nhân, rồi gán BenhNhanId và MaBN do database sinh ra vào đối tượng.</summary>
@@ -87,6 +95,16 @@ namespace ClinicManagement.DAL
                 new SqlParameter("@DiaChi", SqlDbType.NVarChar, 200) { Value = GiaTriSql(benhNhan.DiaChi) },
                 new SqlParameter("@SoTheBHYT", SqlDbType.VarChar, 15) { Value = GiaTriSql(benhNhan.SoTheBHYT) }
             };
+        }
+
+        private static List<BenhNhan> ChuyenThanhDanhSach(DataTable bang)
+        {
+            var danhSach = new List<BenhNhan>();
+            foreach (DataRow dong in bang.Rows)
+            {
+                danhSach.Add(ChuyenThanhBenhNhan(dong));
+            }
+            return danhSach;
         }
 
         private static BenhNhan ChuyenThanhBenhNhan(DataRow dong)

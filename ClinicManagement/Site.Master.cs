@@ -15,6 +15,9 @@ namespace ClinicManagement
 
     public partial class SiteMaster : MasterPage
     {
+        private const string KhoaNoiDung = "ThongBao.NoiDung";
+        private const string KhoaLoai = "ThongBao.Loai";
+
         protected void Page_Init(object sender, EventArgs e)
         {
             // Không cho trình duyệt lưu trang: sau khi đăng xuất, bấm Back không xem lại được hồ sơ.
@@ -38,6 +41,8 @@ namespace ClinicManagement
             {
                 litNguoiDung.Text = nguoiDung.HoTen + " (" + VaiTro.LayTenHienThi(nguoiDung.TenVaiTro) + ")";
             }
+
+            HienThongBaoTuTrangTruoc();
         }
 
         /// <summary>
@@ -49,6 +54,31 @@ namespace ClinicManagement
             litThongBao.Text = noiDung;     // Mode="Encode" nên nội dung không thể chứa mã HTML
             pnlThongBao.CssClass = "alert alert-dismissible " + LayLopCss(loai);
             pnlThongBao.Visible = true;
+        }
+
+        /// <summary>
+        /// Giữ thông báo trong Session để trang kế tiếp hiện, dùng ngay trước Response.Redirect.
+        /// Không đưa thông tin bệnh nhân vào nội dung, chỉ dùng mã.
+        /// </summary>
+        public static void GuiThongBaoSangTrangSau(string noiDung, LoaiThongBao loai)
+        {
+            HttpContext.Current.Session[KhoaNoiDung] = noiDung;
+            HttpContext.Current.Session[KhoaLoai] = loai;
+        }
+
+        private void HienThongBaoTuTrangTruoc()
+        {
+            var noiDung = Session[KhoaNoiDung] as string;
+            if (noiDung == null)
+            {
+                return;
+            }
+
+            HienThongBao(noiDung, (LoaiThongBao)Session[KhoaLoai]);
+
+            // Xóa ngay để thông báo chỉ hiện một lần.
+            Session.Remove(KhoaNoiDung);
+            Session.Remove(KhoaLoai);
         }
 
         private static string LayLopCss(LoaiThongBao loai)
