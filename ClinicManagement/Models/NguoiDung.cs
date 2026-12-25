@@ -11,6 +11,7 @@ namespace ClinicManagement.Models
         public byte[] MatKhauSalt { get; set; }
         public string HoTen { get; set; }
         public int VaiTroId { get; set; }
+        public string TenVaiTro { get; set; }  // lấy từ bảng VaiTro
         public int? KhoaId { get; set; }  // null với admin và tiếp nhận
         public bool DangHoatDong { get; set; }
         public int SoLanSai { get; set; }  // số lần nhập sai mật khẩu liên tiếp

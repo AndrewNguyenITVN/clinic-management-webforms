@@ -271,20 +271,8 @@ CROSS APPLY (SELECT CASE
         ELSE 2 END AS TrangThai) tt
 ORDER BY k.Ngay, k.KhoaId, k.SoThuTu;
 
--- Có tài khoản bác sĩ rồi (sau bước đăng nhập) thì chia đều lượt khám cho bác sĩ cùng khoa.
-WITH BacSi AS
-(
-    SELECT nd.NguoiDungId, nd.KhoaId,
-           ROW_NUMBER() OVER (PARTITION BY nd.KhoaId ORDER BY nd.NguoiDungId) - 1 AS Stt,
-           COUNT(*) OVER (PARTITION BY nd.KhoaId) AS SoBacSi
-    FROM dbo.NguoiDung nd
-    INNER JOIN dbo.VaiTro vt ON vt.VaiTroId = nd.VaiTroId
-    WHERE vt.TenVaiTro = 'BacSi'
-)
-UPDATE lk
-SET BacSiId = bs.NguoiDungId
-FROM dbo.LuotKham lk
-INNER JOIN BacSi bs ON bs.KhoaId = lk.KhoaId AND bs.Stt = lk.SoThuTu % bs.SoBacSi;
+-- Có tài khoản bác sĩ rồi thì chia lượt khám cho bác sĩ cùng khoa; chưa có thì lệnh này không làm gì.
+EXEC dbo.usp_DuLieuMau_GanBacSi;
 
 -- 7. ĐƠN THUỐC CHO MỌI LƯỢT ĐÃ KHÁM
 INSERT INTO dbo.DonThuoc (LuotKhamId, NgayKe, LoiDan)

@@ -54,9 +54,9 @@
                             </ul>
                         </li>
                     </ul>
-                    <%-- Tạm thời cố định, thay bằng người dùng thật khi có đăng nhập --%>
+                    <%-- Tên tạm thời cố định, bước phân quyền sẽ thay bằng tên người dùng thật --%>
                     <span class="navbar-text text-white me-3">Người dùng demo</span>
-                    <button type="button" class="btn btn-outline-light btn-sm" disabled="disabled">Đăng xuất</button>
+                    <a class="btn btn-outline-light btn-sm" runat="server" href="~/Account/DangXuat">Đăng xuất</a>
                 </div>
             </div>
         </nav>

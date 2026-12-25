@@ -1,4 +1,6 @@
-﻿using System.Web.UI;
+﻿using System;
+using System.Web;
+using System.Web.UI;
 
 namespace ClinicManagement
 {
@@ -11,6 +13,13 @@ namespace ClinicManagement
 
     public partial class SiteMaster : MasterPage
     {
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            // Không cho trình duyệt lưu trang: sau khi đăng xuất, bấm Back không xem lại được hồ sơ.
+            Response.Cache.SetCacheability(HttpCacheability.NoCache);
+            Response.Cache.SetNoStore();
+        }
+
         /// <summary>
         /// Hiện thông báo ở đầu trang. Trang con cần khai báo
         /// &lt;%@ MasterType VirtualPath="~/Site.Master" %&gt; để gọi được Master.HienThongBao(...).

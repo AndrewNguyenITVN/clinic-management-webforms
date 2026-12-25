@@ -39,6 +39,21 @@ Cần có Windows và Visual Studio 2022 (workload **ASP.NET and web development
 
 4. Mở `ClinicManagement.sln` bằng Visual Studio và nhấn **F5**.
 
+## Tài khoản demo
+
+Bản Debug tự tạo các tài khoản này ở lần chạy đầu tiên, khi bảng `NguoiDung` còn trống. Bản Release không tạo.
+Tất cả dùng chung mật khẩu `Demo@123`.
+
+| Tên đăng nhập | Vai trò | Khoa |
+|---|---|---|
+| `admin` | Quản trị | |
+| `tiepnhan1`, `tiepnhan2` | Tiếp nhận | |
+| `bsnoi1`, `bsnoi2` | Bác sĩ | Nội tổng quát |
+| `bsdalieu1`, `bsdalieu2` | Bác sĩ | Da liễu |
+| `bsnhi1`, `bsnhi2` | Bác sĩ | Nhi |
+
+Nhập sai mật khẩu 5 lần liên tiếp thì tài khoản bị khóa 15 phút.
+
 ## Chạy kiểm thử
 
 Trong Visual Studio: menu **Test → Run All Tests**. Hoặc dùng Developer PowerShell, sau khi đã build:

@@ -1,5 +1,5 @@
 ﻿/*
-  02_StoredProcedures.sql - Stored procedure cho bệnh nhân, khoa, bác sĩ, thống kê.
+  02_StoredProcedures.sql - Stored procedure cho bệnh nhân, khoa, người dùng, thống kê.
   Chạy lại nhiều lần được, không ảnh hưởng dữ liệu.
 
   Cách chạy (tại thư mục chứa file .sln, sau 01_Schema.sql):
@@ -166,5 +166,116 @@ BEGIN
          WHERE NgayKham >= @HomNay AND NgayKham < @NgayMai AND TrangThai = 0) AS DangCho,
         (SELECT COUNT(*) FROM dbo.BenhNhan
          WHERE NgayTao >= @DauThang AND NgayTao < @NgayMai) AS BenhNhanMoiTrongThang;
+END
+GO
+
+-- Dùng khi đăng nhập. Đây là procedure duy nhất trả về hash và salt.
+CREATE OR ALTER PROCEDURE dbo.usp_NguoiDung_LayTheoTenDangNhap
+    @TenDangNhap VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT nd.NguoiDungId, nd.TenDangNhap, nd.MatKhauHash, nd.MatKhauSalt, nd.HoTen,
+           nd.VaiTroId, vt.TenVaiTro, nd.KhoaId, nd.DangHoatDong, nd.SoLanSai, nd.KhoaDenLuc
+    FROM dbo.NguoiDung nd
+    INNER JOIN dbo.VaiTro vt ON vt.VaiTroId = nd.VaiTroId
+    WHERE nd.TenDangNhap = @TenDangNhap;
+END
+GO
+
+-- Cộng số lần sai và khóa khi đủ @SoLanToiDa. Trả về giờ hết khóa, hoặc NULL nếu chưa bị khóa.
+CREATE OR ALTER PROCEDURE dbo.usp_NguoiDung_GhiDangNhapSai
+    @NguoiDungId INT,
+    @SoLanToiDa  INT,
+    @SoPhutKhoa  INT,
+    @KhoaDenLuc  DATETIME2(0) OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @BayGio DATETIME2(0) = SYSDATETIME();
+
+    -- Tính và ghi trong một câu UPDATE: nhiều lần thử cùng lúc phải chờ nhau, không bị đếm thiếu.
+    -- Lần khóa trước đã hết hạn thì đếm lại từ 1.
+    UPDATE nd
+    SET SoLanSai = m.SoLanMoi,
+        KhoaDenLuc = CASE WHEN m.SoLanMoi >= @SoLanToiDa THEN DATEADD(MINUTE, @SoPhutKhoa, @BayGio) END
+    FROM dbo.NguoiDung nd
+    CROSS APPLY (SELECT CASE WHEN nd.KhoaDenLuc IS NULL THEN nd.SoLanSai + 1 ELSE 1 END AS SoLanMoi) m
+    WHERE nd.NguoiDungId = @NguoiDungId
+      AND (nd.KhoaDenLuc IS NULL OR nd.KhoaDenLuc <= @BayGio);    -- đang khóa thì không gia hạn thêm
+
+    SELECT @KhoaDenLuc = KhoaDenLuc FROM dbo.NguoiDung WHERE NguoiDungId = @NguoiDungId;
+END
+GO
+
+-- Xóa số lần sai. Không SET NOCOUNT ON để biết số dòng: 0 nghĩa là tài khoản vừa bị khóa
+-- bởi các lần thử khác chạy cùng lúc, khi đó không cho đăng nhập.
+CREATE OR ALTER PROCEDURE dbo.usp_NguoiDung_GhiDangNhapDung
+    @NguoiDungId INT
+AS
+BEGIN
+    UPDATE dbo.NguoiDung
+    SET SoLanSai = 0,
+        KhoaDenLuc = NULL
+    WHERE NguoiDungId = @NguoiDungId
+      AND (KhoaDenLuc IS NULL OR KhoaDenLuc <= SYSDATETIME());
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_NguoiDung_Dem
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT COUNT(*) FROM dbo.NguoiDung;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_NguoiDung_Them
+    @TenDangNhap VARCHAR(50),
+    @MatKhauHash VARBINARY(32),
+    @MatKhauSalt VARBINARY(16),
+    @HoTen       NVARCHAR(100),
+    @TenVaiTro   VARCHAR(20),
+    @KhoaId      INT = NULL,
+    @NguoiDungId INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @VaiTroId INT = (SELECT VaiTroId FROM dbo.VaiTro WHERE TenVaiTro = @TenVaiTro);
+    IF @VaiTroId IS NULL
+        THROW 50002, N'Vai trò không tồn tại.', 1;
+
+    INSERT INTO dbo.NguoiDung (TenDangNhap, MatKhauHash, MatKhauSalt, HoTen, VaiTroId, KhoaId)
+    VALUES (@TenDangNhap, @MatKhauHash, @MatKhauSalt, @HoTen, @VaiTroId, @KhoaId);
+
+    SET @NguoiDungId = SCOPE_IDENTITY();
+END
+GO
+
+-- Chỉ dùng cho dữ liệu mẫu: chia đều lượt khám chưa có bác sĩ cho bác sĩ cùng khoa.
+-- Được gọi từ 03_SeedData.sql và sau khi tạo tài khoản mẫu.
+CREATE OR ALTER PROCEDURE dbo.usp_DuLieuMau_GanBacSi
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    WITH BacSi AS
+    (
+        SELECT nd.NguoiDungId, nd.KhoaId,
+               ROW_NUMBER() OVER (PARTITION BY nd.KhoaId ORDER BY nd.NguoiDungId) - 1 AS Stt,
+               COUNT(*) OVER (PARTITION BY nd.KhoaId) AS SoBacSi
+        FROM dbo.NguoiDung nd
+        INNER JOIN dbo.VaiTro vt ON vt.VaiTroId = nd.VaiTroId
+        WHERE vt.TenVaiTro = 'BacSi'
+    )
+    UPDATE lk
+    SET BacSiId = bs.NguoiDungId
+    FROM dbo.LuotKham lk
+    INNER JOIN BacSi bs ON bs.KhoaId = lk.KhoaId AND bs.Stt = lk.SoThuTu % bs.SoBacSi
+    WHERE lk.BacSiId IS NULL;
 END
 GO
