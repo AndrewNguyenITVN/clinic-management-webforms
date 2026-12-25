@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace ClinicManagement.Models
 {
@@ -9,5 +10,6 @@ namespace ClinicManagement.Models
         public int LuotKhamId { get; set; }
         public DateTime NgayKe { get; set; }
         public string LoiDan { get; set; }  // có thể null
+        public List<DongDonThuoc> CacDong { get; set; }  // lấy từ bảng ChiTietDonThuoc
     }
 }

@@ -56,33 +56,117 @@
             <div class="card-body p-4">
                 <h2 class="h5 mb-3">Chẩn đoán</h2>
 
-                <asp:Panel ID="pnlNhap" runat="server">
+                <%-- Trang có hai form nhỏ; ValidationGroup để nút của phần nào chỉ kiểm tra ô của phần đó --%>
+                <asp:Panel ID="pnlNhap" runat="server" DefaultButton="btnLuu">
                     <div class="row g-3">
                         <div class="col-md-9">
                             <asp:Label runat="server" AssociatedControlID="txtChanDoan" CssClass="form-label">Chẩn đoán <span class="text-danger">*</span></asp:Label>
                             <asp:TextBox ID="txtChanDoan" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="3" />
-                            <asp:RequiredFieldValidator ID="rfvChanDoan" runat="server" ControlToValidate="txtChanDoan"
+                            <asp:RequiredFieldValidator ID="rfvChanDoan" runat="server" ControlToValidate="txtChanDoan" ValidationGroup="ChanDoan"
                                 ErrorMessage="Vui lòng nhập chẩn đoán." CssClass="text-danger small" Display="Dynamic" />
                         </div>
                         <div class="col-md-3">
                             <asp:Label runat="server" AssociatedControlID="txtMaICD" CssClass="form-label">Mã ICD-10 <span class="text-danger">*</span></asp:Label>
                             <asp:TextBox ID="txtMaICD" runat="server" CssClass="form-control" MaxLength="6" placeholder="J20.9" autocomplete="off" />
-                            <asp:RequiredFieldValidator ID="rfvMaICD" runat="server" ControlToValidate="txtMaICD"
+                            <asp:RequiredFieldValidator ID="rfvMaICD" runat="server" ControlToValidate="txtMaICD" ValidationGroup="ChanDoan"
                                 ErrorMessage="Vui lòng nhập mã ICD-10." CssClass="text-danger small" Display="Dynamic" />
-                            <asp:RegularExpressionValidator ID="revMaICD" runat="server" ControlToValidate="txtMaICD"
+                            <asp:RegularExpressionValidator ID="revMaICD" runat="server" ControlToValidate="txtMaICD" ValidationGroup="ChanDoan"
                                 ErrorMessage="Mã có dạng J20 hoặc J20.9." CssClass="text-danger small" Display="Dynamic" />
                         </div>
                     </div>
                     <div class="mt-4">
-                        <asp:Button ID="btnLuu" runat="server" Text="Lưu" CssClass="btn btn-primary" OnClick="btnLuu_Click" />
+                        <asp:Button ID="btnLuu" runat="server" Text="Lưu" CssClass="btn btn-primary" OnClick="btnLuu_Click" ValidationGroup="ChanDoan" />
                         <%-- Viết "if (!confirm) return false" thay vì "return confirm": lệnh return sẽ bỏ qua Validator phía sau --%>
-                        <asp:Button ID="btnHoanThanh" runat="server" Text="Hoàn thành khám" CssClass="btn btn-success" OnClick="btnHoanThanh_Click"
+                        <asp:Button ID="btnHoanThanh" runat="server" Text="Hoàn thành khám" CssClass="btn btn-success" OnClick="btnHoanThanh_Click" ValidationGroup="ChanDoan"
                             OnClientClick="if (!confirm('Hoàn thành khám? Sau đó không sửa được chẩn đoán nữa.')) return false;" />
                     </div>
                 </asp:Panel>
 
                 <asp:Panel ID="pnlXem" runat="server">
                     <%: LuotKhamDangXem.ChanDoan == null ? "Chưa có chẩn đoán." : LuotKhamDangXem.ChanDoan + " (" + LuotKhamDangXem.MaICD + ")" %>
+                </asp:Panel>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Đơn thuốc</h2>
+                <asp:Literal ID="litGhiChuDon" runat="server" Mode="Encode" EnableViewState="false" />
+
+                <asp:Panel ID="pnlKeDon" runat="server">
+                    <asp:Panel ID="pnlThemThuoc" runat="server" DefaultButton="btnThemDong" CssClass="row g-3 mb-3">
+                        <div class="col-md-5">
+                            <asp:Label runat="server" AssociatedControlID="ddlThuoc" CssClass="form-label">Thuốc</asp:Label>
+                            <asp:DropDownList ID="ddlThuoc" runat="server" CssClass="form-select" />
+                            <asp:RequiredFieldValidator ID="rfvThuoc" runat="server" ControlToValidate="ddlThuoc" ValidationGroup="ThemThuoc"
+                                ErrorMessage="Vui lòng chọn thuốc." CssClass="text-danger small" Display="Dynamic" />
+                        </div>
+                        <div class="col-md-2">
+                            <asp:Label runat="server" AssociatedControlID="txtSoLuong" CssClass="form-label">Số lượng</asp:Label>
+                            <asp:TextBox ID="txtSoLuong" runat="server" CssClass="form-control" TextMode="Number" />
+                            <asp:RequiredFieldValidator ID="rfvSoLuong" runat="server" ControlToValidate="txtSoLuong" ValidationGroup="ThemThuoc"
+                                ErrorMessage="Nhập số lượng." CssClass="text-danger small" Display="Dynamic" />
+                            <asp:RangeValidator ID="rgvSoLuong" runat="server" ControlToValidate="txtSoLuong" ValidationGroup="ThemThuoc" Type="Integer"
+                                CssClass="text-danger small" Display="Dynamic" />
+                        </div>
+                        <div class="col-md-5">
+                            <asp:Label runat="server" AssociatedControlID="txtCachDung" CssClass="form-label">Cách dùng</asp:Label>
+                            <div class="input-group">
+                                <asp:TextBox ID="txtCachDung" runat="server" CssClass="form-control" placeholder="Uống 2 lần/ngày sau ăn" autocomplete="off" />
+                                <asp:Button ID="btnThemDong" runat="server" Text="Thêm dòng" CssClass="btn btn-outline-primary"
+                                    OnClick="btnThemDong_Click" ValidationGroup="ThemThuoc" />
+                            </div>
+                            <asp:RequiredFieldValidator ID="rfvCachDung" runat="server" ControlToValidate="txtCachDung" ValidationGroup="ThemThuoc"
+                                ErrorMessage="Vui lòng nhập cách dùng." CssClass="text-danger small" Display="Dynamic" />
+                        </div>
+                    </asp:Panel>
+
+                    <div class="table-responsive">
+                        <asp:GridView ID="grvDonTam" runat="server" AutoGenerateColumns="false" ItemType="ClinicManagement.Models.DongDonThuoc"
+                            OnRowCreated="grvDonTam_RowCreated" OnRowDataBound="grvDonTam_RowDataBound" OnRowCommand="grvDonTam_RowCommand"
+                            CssClass="table align-middle mb-0" GridLines="None" EmptyDataText="Chưa có thuốc nào trong đơn.">
+                            <EmptyDataRowStyle CssClass="text-muted" />
+                            <Columns>
+                                <asp:BoundField DataField="TenThuoc" HeaderText="Thuốc" />
+                                <asp:BoundField DataField="SoLuong" HeaderText="Số lượng" />
+                                <asp:BoundField DataField="DonViTinh" HeaderText="Đơn vị" />
+                                <asp:BoundField DataField="TonKho" HeaderText="Tồn kho" />
+                                <asp:BoundField DataField="DonGia" HeaderText="Đơn giá" DataFormatString="{0:#,##0.##}" />
+                                <asp:BoundField DataField="ThanhTien" HeaderText="Thành tiền" DataFormatString="{0:#,##0.##}" />
+                                <asp:BoundField DataField="CachDung" HeaderText="Cách dùng" />
+                                <asp:TemplateField>
+                                    <ItemTemplate>
+                                        <asp:Button ID="btnXoaDong" runat="server" Text="Xóa" CssClass="btn btn-sm btn-outline-danger" ViewStateMode="Enabled"
+                                            CommandName="XoaDong" CommandArgument="<%# Item.ThuocId %>" CausesValidation="false" />
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+                            </Columns>
+                        </asp:GridView>
+                    </div>
+                    <p class="text-end fw-semibold mt-2">Tổng tiền: <asp:Literal ID="litTongTam" runat="server" Mode="Encode" EnableViewState="false" /></p>
+
+                    <asp:Label runat="server" AssociatedControlID="txtLoiDan" CssClass="form-label">Lời dặn</asp:Label>
+                    <asp:TextBox ID="txtLoiDan" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="2" />
+                    <asp:Button ID="btnLuuDon" runat="server" Text="Lưu đơn thuốc" CssClass="btn btn-primary mt-3" OnClick="btnLuuDon_Click" CausesValidation="false"
+                        OnClientClick="if (!confirm('Lưu đơn thuốc và trừ kho? Sau đó không sửa được đơn nữa.')) return false;" />
+                </asp:Panel>
+
+                <asp:Panel ID="pnlDon" runat="server">
+                    <div class="table-responsive">
+                        <asp:GridView ID="grvDon" runat="server" AutoGenerateColumns="false" EnableViewState="false"
+                            CssClass="table align-middle mb-0" GridLines="None">
+                            <Columns>
+                                <asp:BoundField DataField="TenThuoc" HeaderText="Thuốc" />
+                                <asp:BoundField DataField="SoLuong" HeaderText="Số lượng" />
+                                <asp:BoundField DataField="DonViTinh" HeaderText="Đơn vị" />
+                                <asp:BoundField DataField="DonGia" HeaderText="Đơn giá" DataFormatString="{0:#,##0.##}" />
+                                <asp:BoundField DataField="ThanhTien" HeaderText="Thành tiền" DataFormatString="{0:#,##0.##}" />
+                                <asp:BoundField DataField="CachDung" HeaderText="Cách dùng" />
+                            </Columns>
+                        </asp:GridView>
+                    </div>
+                    <p class="text-end fw-semibold mt-2">Tổng tiền: <asp:Literal ID="litTongTien" runat="server" Mode="Encode" EnableViewState="false" /></p>
+                    <p class="mb-0">Lời dặn: <asp:Literal ID="litLoiDan" runat="server" Mode="Encode" EnableViewState="false" /></p>
                 </asp:Panel>
             </div>
         </div>

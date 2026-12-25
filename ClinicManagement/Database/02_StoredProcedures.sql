@@ -359,6 +359,113 @@ BEGIN
 END
 GO
 
+CREATE OR ALTER PROCEDURE dbo.usp_Thuoc_LayTatCa
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT ThuocId, TenThuoc, HoatChat, DonViTinh, DonGia, TonKho
+    FROM dbo.Thuoc
+    ORDER BY TenThuoc;
+END
+GO
+
+-- Bốn procedure dưới đây phục vụ kê đơn. Ba procedure ghi được C# gọi trong cùng một SqlTransaction,
+-- nên không tự BEGIN/COMMIT: có lỗi ở bước nào thì C# hủy tất cả.
+
+-- Tạo đơn rỗng. @DonThuocId là NULL nếu lượt khám không do bác sĩ này đang khám,
+-- chưa có chẩn đoán, hoặc đã có đơn.
+CREATE OR ALTER PROCEDURE dbo.usp_DonThuoc_Them
+    @LuotKhamId INT,
+    @BacSiId    INT,
+    @LoiDan     NVARCHAR(500) = NULL,
+    @DonThuocId INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @DonThuocId = NULL;
+
+    -- UPDLOCK giữ dòng lượt khám đến hết transaction: bấm lưu hai lần thì lần sau phải chờ,
+    -- rồi thấy đơn đã có ở câu kiểm tra bên dưới.
+    DECLARE @DuocKe INT;
+    SELECT @DuocKe = l.LuotKhamId
+    FROM dbo.LuotKham l WITH (UPDLOCK)
+    INNER JOIN dbo.NguoiDung nd ON nd.NguoiDungId = l.BacSiId AND nd.KhoaId = l.KhoaId
+    WHERE l.LuotKhamId = @LuotKhamId
+      AND l.BacSiId = @BacSiId
+      AND l.TrangThai = 1
+      AND l.ChanDoan IS NOT NULL
+      AND nd.DangHoatDong = 1;
+
+    IF @DuocKe IS NULL OR EXISTS (SELECT 1 FROM dbo.DonThuoc WHERE LuotKhamId = @LuotKhamId)
+        RETURN;
+
+    INSERT INTO dbo.DonThuoc (LuotKhamId, LoiDan) VALUES (@LuotKhamId, @LoiDan);
+    SET @DonThuocId = SCOPE_IDENTITY();
+END
+GO
+
+-- Trừ kho nếu đủ hàng. @DonGia là giá hiện tại của thuốc, hoặc NULL nếu không trừ được.
+-- @TonKho là số còn trong kho sau khi gọi.
+CREATE OR ALTER PROCEDURE dbo.usp_Thuoc_TruTonKho
+    @ThuocId INT,
+    @SoLuong INT,
+    @DonGia  DECIMAL(18,2) OUTPUT,
+    @TonKho  INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @DonGia = NULL;
+
+    -- Kiểm tra và trừ trong cùng một câu: hai đơn lưu cùng lúc không thể cùng lấy những viên cuối.
+    UPDATE dbo.Thuoc
+    SET TonKho = TonKho - @SoLuong,
+        @DonGia = DonGia
+    WHERE ThuocId = @ThuocId
+      AND TonKho >= @SoLuong
+      AND @SoLuong > 0;     -- số âm sẽ thành cộng thêm vào kho
+
+    SELECT @TonKho = TonKho FROM dbo.Thuoc WHERE ThuocId = @ThuocId;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_ChiTietDonThuoc_Them
+    @DonThuocId INT,
+    @ThuocId    INT,
+    @SoLuong    INT,
+    @DonGia     DECIMAL(18,2),
+    @CachDung   NVARCHAR(200)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.ChiTietDonThuoc (DonThuocId, ThuocId, SoLuong, DonGia, CachDung)
+    VALUES (@DonThuocId, @ThuocId, @SoLuong, @DonGia, @CachDung);
+END
+GO
+
+-- Đơn đã lưu, mỗi thuốc một dòng. @KhoaId như ở usp_LuotKham_LayTheoId.
+-- Giá lấy từ ChiTietDonThuoc (giá lúc kê), không lấy giá hiện tại của Thuoc.
+CREATE OR ALTER PROCEDURE dbo.usp_DonThuoc_LayTheoLuotKham
+    @LuotKhamId INT,
+    @KhoaId     INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT d.DonThuocId, d.LuotKhamId, d.NgayKe, d.LoiDan,
+           c.ChiTietDonThuocId, c.ThuocId, c.SoLuong, c.DonGia, c.CachDung,
+           t.TenThuoc, t.DonViTinh
+    FROM dbo.DonThuoc d
+    INNER JOIN dbo.LuotKham l ON l.LuotKhamId = d.LuotKhamId
+    INNER JOIN dbo.ChiTietDonThuoc c ON c.DonThuocId = d.DonThuocId
+    INNER JOIN dbo.Thuoc t ON t.ThuocId = c.ThuocId
+    WHERE d.LuotKhamId = @LuotKhamId
+      AND (@KhoaId IS NULL OR l.KhoaId = @KhoaId)
+    ORDER BY c.ChiTietDonThuocId;
+END
+GO
+
 -- Ba số liệu của trang chủ, gộp trong một lần gọi. Không tính lượt đã hủy (TrangThai = 3).
 CREATE OR ALTER PROCEDURE dbo.usp_TrangChu_LaySoLieu
 AS

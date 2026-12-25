@@ -92,7 +92,7 @@ namespace ClinicManagement.Services
 
         // null nghĩa là xem được mọi khoa, nên chỉ trả về null khi chắc chắn là admin.
         // Bác sĩ chưa được gán khoa thì nhận 0: không khoa nào có mã 0 nên không thấy gì.
-        private static int? LayKhoaDuocXem(NguoiDung nguoiXem)
+        internal static int? LayKhoaDuocXem(NguoiDung nguoiXem)
         {
             if (nguoiXem.TenVaiTro == VaiTro.Admin)
             {

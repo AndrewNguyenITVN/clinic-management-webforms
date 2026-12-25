@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using ClinicManagement.Infrastructure;
@@ -7,11 +9,13 @@ using ClinicManagement.Services;
 
 namespace ClinicManagement.Kham
 {
-    /// <summary>Xem một lượt khám (?id=5) và ghi chẩn đoán nếu là bác sĩ đang khám lượt đó.</summary>
+    /// <summary>Xem một lượt khám (?id=5). Bác sĩ đang khám lượt đó được ghi chẩn đoán và kê đơn.</summary>
     public partial class KhamBenh : Page
     {
         private readonly LuotKhamService _service = new LuotKhamService();
+        private readonly DonThuocService _donThuocService = new DonThuocService();
         private readonly NguoiDung _nguoiDung = AuthHelper.LayNguoiDungHienTai();
+        private DonThuoc _donThuoc;     // đơn đã lưu; null nếu chưa có
 
         // Trang .aspx dùng để hiện thông tin; null nếu không tìm thấy hoặc không có quyền xem.
         protected LuotKhamChiTiet LuotKhamDangXem { get; private set; }
@@ -26,8 +30,180 @@ namespace ClinicManagement.Kham
             }
         }
 
-        // Đọc lại ở mọi request, kể cả postback, để quyền xem và trạng thái luôn là mới nhất.
+        private bool DuocKeDon
+        {
+            get { return DuocSua && LuotKhamDangXem.ChanDoan != null && _donThuoc == null; }
+        }
+
+        // Các dòng thuốc đang kê, chưa lưu. ViewState giữ chúng qua các lần postback của đúng trang này.
+        // Chỉ dùng mã thuốc, số lượng và cách dùng; tên và giá luôn đọc lại từ database.
+        private List<ChiTietDonThuoc> DonTam
+        {
+            get { return (List<ChiTietDonThuoc>)ViewState["DonTam"] ?? new List<ChiTietDonThuoc>(); }
+            set { ViewState["DonTam"] = value; }
+        }
+
         protected void Page_Load(object sender, EventArgs e)
+        {
+            NapLuotKham();
+            if (LuotKhamDangXem == null)
+            {
+                return;
+            }
+
+            txtChanDoan.Attributes["maxlength"] = LuotKhamService.DoDaiChanDoanToiDa.ToString();
+            txtCachDung.MaxLength = DonThuocService.DoDaiCachDungToiDa;
+            txtLoiDan.Attributes["maxlength"] = DonThuocService.DoDaiLoiDanToiDa.ToString();
+            revMaICD.ValidationExpression = LuotKhamService.MauMaICD;
+            rgvSoLuong.MinimumValue = "1";
+            rgvSoLuong.MaximumValue = DonThuocService.SoLuongToiDa.ToString();
+            rgvSoLuong.ErrorMessage = "Từ 1 đến " + DonThuocService.SoLuongToiDa + ".";
+
+            if (!IsPostBack)
+            {
+                txtChanDoan.Text = LuotKhamDangXem.ChanDoan;
+                txtMaICD.Text = LuotKhamDangXem.MaICD;
+                if (DuocSua)
+                {
+                    NapThuoc();
+                }
+            }
+        }
+
+        // PreRender chạy sau mọi sự kiện bấm nút, nên bảng luôn đúng với DonTam mới nhất.
+        protected void Page_PreRender(object sender, EventArgs e)
+        {
+            if (DuocKeDon)
+            {
+                List<DongDonThuoc> cacDong = _donThuocService.GhepThongTinThuoc(DonTam);
+                NapBang(grvDonTam, cacDong);
+                litTongTam.Text = DinhDangTien(DonThuocService.TinhTongTien(cacDong));
+            }
+        }
+
+        protected void btnLuu_Click(object sender, EventArgs e)
+        {
+            // Không chuyển trang, để không mất các dòng thuốc đang kê dở.
+            // Nhấn F5 chỉ ghi lại đúng nội dung cũ nên không gây hại.
+            if (LuuChanDoan(false))
+            {
+                NapLuotKham();
+                Master.HienThongBao("Đã lưu chẩn đoán.", LoaiThongBao.ThanhCong);
+            }
+        }
+
+        protected void btnHoanThanh_Click(object sender, EventArgs e)
+        {
+            if (DuocKeDon && DonTam.Count > 0)
+            {
+                Master.HienThongBao("Đơn thuốc chưa được lưu. Hãy lưu đơn hoặc xóa hết các dòng thuốc trước khi hoàn thành.",
+                    LoaiThongBao.CanhBao);
+                return;
+            }
+
+            if (LuuChanDoan(true))
+            {
+                SiteMaster.GuiThongBaoSangTrangSau("Đã hoàn thành khám số " + LuotKhamDangXem.SoThuTu
+                    + " (" + LuotKhamDangXem.MaBN + ").", LoaiThongBao.ThanhCong);
+                Response.Redirect("~/Kham/DanhSachCho", false);
+                Context.ApplicationInstance.CompleteRequest();
+            }
+        }
+
+        protected void btnThemDong_Click(object sender, EventArgs e)
+        {
+            // Validator nằm trong Panel bị ẩn thì không chạy và Page.IsValid vẫn là true,
+            // nên phải kiểm tra quyền trước.
+            if (!DuocKeDon || !Page.IsValid)
+            {
+                return;
+            }
+
+            List<ChiTietDonThuoc> donTam = DonTam;
+            int thuocId = int.Parse(ddlThuoc.SelectedValue);
+            if (donTam.Any(x => x.ThuocId == thuocId))
+            {
+                Master.HienThongBao("Thuốc này đã có trong đơn. Muốn đổi số lượng thì xóa dòng cũ rồi thêm lại.",
+                    LoaiThongBao.CanhBao);
+                return;
+            }
+
+            donTam.Add(new ChiTietDonThuoc
+            {
+                ThuocId = thuocId,
+                SoLuong = int.Parse(txtSoLuong.Text),
+                CachDung = txtCachDung.Text
+            });
+            DonTam = donTam;
+
+            NapThuoc();
+            txtSoLuong.Text = string.Empty;
+            txtCachDung.Text = string.Empty;
+            ddlThuoc.Focus();   // để nhập tiếp thuốc sau, trang không nhảy lên đầu
+        }
+
+        // Tên và giá thuốc không cần giữ trong ViewState vì bảng được nạp lại ở mọi request.
+        // Riêng nút Xóa vẫn bật ViewState để nhớ mã thuốc của dòng.
+        protected void grvDonTam_RowCreated(object sender, GridViewRowEventArgs e)
+        {
+            e.Row.ViewStateMode = ViewStateMode.Disabled;
+        }
+
+        protected void grvDonTam_RowDataBound(object sender, GridViewRowEventArgs e)
+        {
+            var dong = e.Row.DataItem as DongDonThuoc;
+            if (dong != null && dong.SoLuong > dong.TonKho)
+            {
+                // Chỉ để báo sớm. Việc chặn thật nằm ở lúc lưu, vì tồn kho có thể đổi sau khi trang hiện ra.
+                e.Row.CssClass = "table-danger";
+            }
+        }
+
+        protected void grvDonTam_RowCommand(object sender, GridViewCommandEventArgs e)
+        {
+            if (e.CommandName == "XoaDong")
+            {
+                int thuocId = int.Parse((string)e.CommandArgument);
+                DonTam = DonTam.Where(x => x.ThuocId != thuocId).ToList();
+                ddlThuoc.Focus();
+            }
+        }
+
+        protected void btnLuuDon_Click(object sender, EventArgs e)
+        {
+            if (LuotKhamDangXem == null)
+            {
+                return;
+            }
+            if (_donThuoc != null)
+            {
+                // Ví dụ: nhấn F5 ngay sau khi lưu đơn.
+                Master.HienThongBao("Lượt khám này đã có đơn thuốc.", LoaiThongBao.CanhBao);
+                return;
+            }
+
+            try
+            {
+                _donThuocService.KeDon(LuotKhamDangXem.LuotKhamId, _nguoiDung, DonTam, txtLoiDan.Text);
+                Master.HienThongBao("Đã lưu đơn thuốc và trừ kho.", LoaiThongBao.ThanhCong);
+            }
+            catch (KhongDuTonKhoException loi)
+            {
+                Master.HienThongBao(loi.Message, LoaiThongBao.Loi);
+                NapThuoc();     // cập nhật số còn lại trong danh sách chọn thuốc
+            }
+            catch (DuLieuKhongHopLeException loi)
+            {
+                Master.HienThongBao(loi.Message, LoaiThongBao.Loi);
+            }
+
+            // Không chuyển trang, để không mất chẩn đoán đang sửa dở.
+            // Nhấn F5 cũng không tạo đơn thứ hai, vì mỗi lượt khám chỉ có một đơn.
+            NapLuotKham();
+        }
+
+        // Gọi ở mọi request và sau khi lưu, để quyền xem và trạng thái luôn là mới nhất.
+        private void NapLuotKham()
         {
             // id không phải số thì bằng 0; mã trong database bắt đầu từ 1 nên sẽ không tìm thấy.
             int id;
@@ -43,64 +219,72 @@ namespace ClinicManagement.Kham
 
             pnlNhap.Visible = DuocSua;
             pnlXem.Visible = !DuocSua;
-            txtChanDoan.Attributes["maxlength"] = LuotKhamService.DoDaiChanDoanToiDa.ToString();
-            revMaICD.ValidationExpression = LuotKhamService.MauMaICD;
-            NapLichSu();
+            NapBang(grvLichSu, _service.LayLichSu(LuotKhamDangXem, _nguoiDung));
+            NapDonThuoc();
+        }
 
-            if (!IsPostBack)
+        private void NapDonThuoc()
+        {
+            _donThuoc = _donThuocService.LayTheoLuotKham(LuotKhamDangXem.LuotKhamId, _nguoiDung);
+            pnlKeDon.Visible = DuocKeDon;
+            pnlDon.Visible = _donThuoc != null;
+            litGhiChuDon.Text = string.Empty;
+
+            if (_donThuoc != null)
             {
-                txtChanDoan.Text = LuotKhamDangXem.ChanDoan;
-                txtMaICD.Text = LuotKhamDangXem.MaICD;
+                DonTam = null;
+                NapBang(grvDon, _donThuoc.CacDong);
+                litTongTien.Text = DinhDangTien(DonThuocService.TinhTongTien(_donThuoc.CacDong));
+                litLoiDan.Text = _donThuoc.LoiDan ?? "Không có";
+            }
+            else if (!DuocKeDon)
+            {
+                litGhiChuDon.Text = DuocSua ? "Lưu chẩn đoán trước khi kê đơn." : "Chưa có đơn thuốc.";
             }
         }
 
-        protected void btnLuu_Click(object sender, EventArgs e)
+        private void NapThuoc()
         {
-            Luu(false);
+            ddlThuoc.Items.Clear();
+            ddlThuoc.ClearSelection();
+            ddlThuoc.Items.Add(new ListItem("-- Chọn thuốc --", string.Empty));
+            foreach (Thuoc thuoc in _donThuocService.LayDanhSachThuoc())
+            {
+                ddlThuoc.Items.Add(new ListItem(
+                    thuoc.TenThuoc + " (" + thuoc.DonViTinh + ") - còn " + thuoc.TonKho, thuoc.ThuocId.ToString()));
+            }
         }
 
-        protected void btnHoanThanh_Click(object sender, EventArgs e)
+        // Trả về true nếu đã lưu. Khi không lưu được thì tự hiện lý do.
+        private bool LuuChanDoan(bool hoanThanh)
         {
-            Luu(true);
-        }
-
-        private void Luu(bool hoanThanh)
-        {
-            // Validator nằm trong Panel bị ẩn thì không chạy và Page.IsValid vẫn là true,
-            // nên phải kiểm tra quyền sửa trước.
+            // Kiểm tra quyền sửa trước Page.IsValid, lý do như ở btnThemDong_Click.
             if (!DuocSua)
             {
                 if (LuotKhamDangXem != null)
                 {
                     BaoKhongLuuDuoc();
                 }
-                return;
+                return false;
             }
             if (!Page.IsValid)
             {
-                return;
+                return false;
             }
 
             try
             {
-                if (!_service.LuuKham(LuotKhamDangXem.LuotKhamId, _nguoiDung, txtChanDoan.Text, txtMaICD.Text, hoanThanh))
+                if (_service.LuuKham(LuotKhamDangXem.LuotKhamId, _nguoiDung, txtChanDoan.Text, txtMaICD.Text, hoanThanh))
                 {
-                    BaoKhongLuuDuoc();
-                    return;
+                    return true;
                 }
+                BaoKhongLuuDuoc();
             }
             catch (DuLieuKhongHopLeException loi)
             {
                 Master.HienThongBao(loi.Message, LoaiThongBao.Loi);
-                return;
             }
-
-            // Chuyển trang để nhấn F5 không gửi lại form.
-            SiteMaster.GuiThongBaoSangTrangSau(hoanThanh
-                ? "Đã hoàn thành khám số " + LuotKhamDangXem.SoThuTu + " (" + LuotKhamDangXem.MaBN + ")."
-                : "Đã lưu chẩn đoán.", LoaiThongBao.ThanhCong);
-            Response.Redirect(hoanThanh ? "~/Kham/DanhSachCho" : "~/Kham/KhamBenh?id=" + LuotKhamDangXem.LuotKhamId, false);
-            Context.ApplicationInstance.CompleteRequest();
+            return false;
         }
 
         private void BaoKhongLuuDuoc()
@@ -108,14 +292,19 @@ namespace ClinicManagement.Kham
             Master.HienThongBao("Không lưu được: lượt khám đã hoàn thành hoặc không do bạn khám.", LoaiThongBao.Loi);
         }
 
-        private void NapLichSu()
+        private static void NapBang(GridView bang, object duLieu)
         {
-            grvLichSu.DataSource = _service.LayLichSu(LuotKhamDangXem, _nguoiDung);
-            grvLichSu.DataBind();
-            if (grvLichSu.HeaderRow != null)
+            bang.DataSource = duLieu;
+            bang.DataBind();
+            if (bang.HeaderRow != null)
             {
-                grvLichSu.HeaderRow.TableSection = TableRowSection.TableHeader;
+                bang.HeaderRow.TableSection = TableRowSection.TableHeader;
             }
+        }
+
+        private static string DinhDangTien(decimal soTien)
+        {
+            return soTien.ToString("#,##0.##") + " đ";
         }
     }
 }

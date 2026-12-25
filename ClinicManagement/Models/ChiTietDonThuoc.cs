@@ -1,6 +1,9 @@
-﻿namespace ClinicManagement.Models
+﻿using System;
+
+namespace ClinicManagement.Models
 {
     /// <summary>Một dòng thuốc trong đơn (bảng ChiTietDonThuoc).</summary>
+    [Serializable]  // để cất được vào ViewState
     public class ChiTietDonThuoc
     {
         public int ChiTietDonThuocId { get; set; }

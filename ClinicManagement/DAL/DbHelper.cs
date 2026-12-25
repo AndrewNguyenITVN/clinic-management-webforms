@@ -1,4 +1,5 @@
-﻿using System.Configuration;
+﻿using System;
+using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 
@@ -34,6 +35,36 @@ namespace ClinicManagement.DAL
             using (var lenh = TaoLenh(ketNoi, tenProcedure, thamSo))
             {
                 ketNoi.Open();
+                return lenh.ExecuteNonQuery();
+            }
+        }
+
+        /// <summary>
+        /// Chạy nhiều procedure trong một transaction. congViec chạy hết thì COMMIT;
+        /// ném exception ở bất kỳ bước nào thì mọi thay đổi trước đó đều bị hủy.
+        /// </summary>
+        public static void ChayTrongTransaction(Action<SqlTransaction> congViec)
+        {
+            using (var ketNoi = new SqlConnection(LayChuoiKetNoi()))
+            {
+                ketNoi.Open();
+                using (SqlTransaction giaoDich = ketNoi.BeginTransaction())
+                {
+                    congViec(giaoDich);
+
+                    // Có exception thì không tới được dòng này, và Dispose ở cuối khối using sẽ ROLLBACK.
+                    giaoDich.Commit();
+                }
+            }
+        }
+
+        /// <summary>Như ExecuteNonQuery, nhưng chạy trong transaction của ChayTrongTransaction.</summary>
+        public static int ExecuteNonQuery(SqlTransaction giaoDich, string tenProcedure, params SqlParameter[] thamSo)
+        {
+            // Dùng chung kết nối của transaction, nên không mở và không đóng kết nối ở đây.
+            using (var lenh = TaoLenh(giaoDich.Connection, tenProcedure, thamSo))
+            {
+                lenh.Transaction = giaoDich;
                 return lenh.ExecuteNonQuery();
             }
         }
