@@ -21,6 +21,11 @@
                             <h1 class="h4 mb-1">Phòng khám mini</h1>
                             <p class="text-muted">Đăng nhập để tiếp tục</p>
 
+                            <asp:Panel ID="pnlKhongCoQuyen" runat="server" Visible="false" EnableViewState="false" CssClass="alert alert-warning" role="alert">
+                                Tài khoản của bạn không có quyền vào trang này.
+                                <a runat="server" href="~/" class="alert-link">Về trang chủ</a>
+                                hoặc đăng nhập bằng tài khoản khác.
+                            </asp:Panel>
                             <asp:Panel ID="pnlLoi" runat="server" Visible="false" EnableViewState="false" CssClass="alert alert-danger" role="alert">
                                 <asp:Literal ID="litLoi" runat="server" Mode="Encode" EnableViewState="false" />
                             </asp:Panel>

@@ -29,15 +29,15 @@ namespace ClinicManagement.Infrastructure
             int khoaDaLieu = cacKhoa.Single(k => k.TenKhoa == "Da liễu").KhoaId;
             int khoaNhi = cacKhoa.Single(k => k.TenKhoa == "Nhi").KhoaId;
 
-            Tao(repository, "admin", "Quản trị viên", "Admin", null);
-            Tao(repository, "tiepnhan1", "Lê Thị Thu", "TiepNhan", null);
-            Tao(repository, "tiepnhan2", "Trần Văn Phúc", "TiepNhan", null);
-            Tao(repository, "bsnoi1", "BS. Nguyễn Văn An", "BacSi", khoaNoi);
-            Tao(repository, "bsnoi2", "BS. Phạm Thị Bình", "BacSi", khoaNoi);
-            Tao(repository, "bsdalieu1", "BS. Võ Minh Châu", "BacSi", khoaDaLieu);
-            Tao(repository, "bsdalieu2", "BS. Đặng Quốc Dũng", "BacSi", khoaDaLieu);
-            Tao(repository, "bsnhi1", "BS. Huỳnh Ngọc Giang", "BacSi", khoaNhi);
-            Tao(repository, "bsnhi2", "BS. Bùi Thanh Hải", "BacSi", khoaNhi);
+            Tao(repository, "admin", "Quản trị viên", VaiTro.Admin, null);
+            Tao(repository, "tiepnhan1", "Lê Thị Thu", VaiTro.TiepNhan, null);
+            Tao(repository, "tiepnhan2", "Trần Văn Phúc", VaiTro.TiepNhan, null);
+            Tao(repository, "bsnoi1", "BS. Nguyễn Văn An", VaiTro.BacSi, khoaNoi);
+            Tao(repository, "bsnoi2", "BS. Phạm Thị Bình", VaiTro.BacSi, khoaNoi);
+            Tao(repository, "bsdalieu1", "BS. Võ Minh Châu", VaiTro.BacSi, khoaDaLieu);
+            Tao(repository, "bsdalieu2", "BS. Đặng Quốc Dũng", VaiTro.BacSi, khoaDaLieu);
+            Tao(repository, "bsnhi1", "BS. Huỳnh Ngọc Giang", VaiTro.BacSi, khoaNhi);
+            Tao(repository, "bsnhi2", "BS. Bùi Thanh Hải", VaiTro.BacSi, khoaNhi);
 
             // Lượt khám mẫu được tạo trước khi có bác sĩ, nên gán bác sĩ tại đây.
             repository.GanBacSiChoLuotKhamMau();

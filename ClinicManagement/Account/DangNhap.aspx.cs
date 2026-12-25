@@ -7,6 +7,14 @@ namespace ClinicManagement.Account
 {
     public partial class DangNhap : Page
     {
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            // Đã đăng nhập mà vẫn bị chuyển tới đây kèm ReturnUrl nghĩa là không đủ quyền.
+            pnlKhongCoQuyen.Visible = !IsPostBack
+                && Request.IsAuthenticated
+                && !string.IsNullOrEmpty(Request.QueryString["ReturnUrl"]);
+        }
+
         protected void btnDangNhap_Click(object sender, EventArgs e)
         {
             // Validator cũng chạy ở server, phòng khi trình duyệt tắt JavaScript.

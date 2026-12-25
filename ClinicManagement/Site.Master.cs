@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Web;
 using System.Web.UI;
+using ClinicManagement.Infrastructure;
+using ClinicManagement.Models;
 
 namespace ClinicManagement
 {
@@ -18,6 +20,24 @@ namespace ClinicManagement
             // Không cho trình duyệt lưu trang: sau khi đăng xuất, bấm Back không xem lại được hồ sơ.
             Response.Cache.SetCacheability(HttpCacheability.NoCache);
             Response.Cache.SetNoStore();
+        }
+
+        // Làm lại ở mọi request, kể cả postback, để menu luôn đúng với người đang đăng nhập.
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            bool laAdmin = Page.User.IsInRole(VaiTro.Admin);
+
+            // Visible = false thì control không được đưa vào HTML, không phải chỉ ẩn bằng CSS.
+            phTiepNhan.Visible = laAdmin || Page.User.IsInRole(VaiTro.TiepNhan);
+            phKham.Visible = laAdmin || Page.User.IsInRole(VaiTro.BacSi);
+            phBaoCao.Visible = laAdmin;
+            phQuanTri.Visible = laAdmin;
+
+            NguoiDung nguoiDung = AuthHelper.LayNguoiDungHienTai();
+            if (nguoiDung != null)
+            {
+                litNguoiDung.Text = nguoiDung.HoTen + " (" + VaiTro.LayTenHienThi(nguoiDung.TenVaiTro) + ")";
+            }
         }
 
         /// <summary>

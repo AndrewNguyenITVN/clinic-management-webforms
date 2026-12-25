@@ -42,20 +42,28 @@
                 </button>
                 <div class="collapse navbar-collapse" id="menuChinh">
                     <ul class="navbar-nav me-auto">
-                        <li class="nav-item"><a class="nav-link" runat="server" href="~/TiepNhan/BenhNhan">Tiếp nhận</a></li>
-                        <li class="nav-item"><a class="nav-link" runat="server" href="~/Kham/DanhSachCho">Khám bệnh</a></li>
-                        <li class="nav-item"><a class="nav-link" runat="server" href="~/BaoCao/TongQuan">Báo cáo</a></li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Quản trị</a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" runat="server" href="~/QuanTri/NguoiDung">Người dùng</a></li>
-                                <li><a class="dropdown-item" runat="server" href="~/QuanTri/Thuoc">Thuốc</a></li>
-                                <li><a class="dropdown-item" runat="server" href="~/QuanTri/NhatKy">Nhật ký truy cập</a></li>
-                            </ul>
-                        </li>
+                        <%-- Ẩn menu chỉ để gọn giao diện; việc chặn thật nằm ở các thẻ location trong Web.config --%>
+                        <asp:PlaceHolder ID="phTiepNhan" runat="server">
+                            <li class="nav-item"><a class="nav-link" runat="server" href="~/TiepNhan/BenhNhan">Tiếp nhận</a></li>
+                        </asp:PlaceHolder>
+                        <asp:PlaceHolder ID="phKham" runat="server">
+                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Kham/DanhSachCho">Khám bệnh</a></li>
+                        </asp:PlaceHolder>
+                        <asp:PlaceHolder ID="phBaoCao" runat="server">
+                            <li class="nav-item"><a class="nav-link" runat="server" href="~/BaoCao/TongQuan">Báo cáo</a></li>
+                        </asp:PlaceHolder>
+                        <asp:PlaceHolder ID="phQuanTri" runat="server">
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Quản trị</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" runat="server" href="~/QuanTri/NguoiDung">Người dùng</a></li>
+                                    <li><a class="dropdown-item" runat="server" href="~/QuanTri/Thuoc">Thuốc</a></li>
+                                    <li><a class="dropdown-item" runat="server" href="~/QuanTri/NhatKy">Nhật ký truy cập</a></li>
+                                </ul>
+                            </li>
+                        </asp:PlaceHolder>
                     </ul>
-                    <%-- Tên tạm thời cố định, bước phân quyền sẽ thay bằng tên người dùng thật --%>
-                    <span class="navbar-text text-white me-3">Người dùng demo</span>
+                    <span class="navbar-text text-white me-3"><asp:Literal ID="litNguoiDung" runat="server" Mode="Encode" /></span>
                     <a class="btn btn-outline-light btn-sm" runat="server" href="~/Account/DangXuat">Đăng xuất</a>
                 </div>
             </div>
