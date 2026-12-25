@@ -39,6 +39,14 @@ Cần có Windows và Visual Studio 2022 (workload **ASP.NET and web development
 
 4. Mở `ClinicManagement.sln` bằng Visual Studio và nhấn **F5**.
 
+## Chạy kiểm thử
+
+Trong Visual Studio: menu **Test → Run All Tests**. Hoặc dùng Developer PowerShell, sau khi đã build:
+
+```powershell
+vstest.console ClinicManagement.Tests\bin\Debug\ClinicManagement.Tests.dll
+```
+
 ## Cấu trúc thư mục
 
 | Thư mục | Nội dung |
@@ -53,3 +61,5 @@ Cần có Windows và Visual Studio 2022 (workload **ASP.NET and web development
 | `Services` | Nghiệp vụ, kiểm tra đầu vào |
 | `Infrastructure` | Thành phần dùng chung: băm mật khẩu, ghi log |
 | `Database` | Script SQL |
+
+Các thư mục trên nằm trong project `ClinicManagement`. Project `ClinicManagement.Tests` chứa kiểm thử tự động (MSTest).

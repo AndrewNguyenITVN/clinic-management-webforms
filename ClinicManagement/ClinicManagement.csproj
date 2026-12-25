@@ -197,6 +197,7 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Infrastructure\PasswordHasher.cs" />
     <Compile Include="Models\BenhNhan.cs" />
     <Compile Include="Models\ChiTietDonThuoc.cs" />
     <Compile Include="Models\DonThuoc.cs" />
@@ -222,7 +223,6 @@
     <Folder Include="Account\" />
     <Folder Include="App_Data\" />
     <Folder Include="BaoCao\" />
-    <Folder Include="Infrastructure\" />
     <Folder Include="Kham\" />
     <Folder Include="QuanTri\" />
     <Folder Include="TiepNhan\" />
