@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using ClinicManagement.Models;
@@ -33,6 +34,24 @@ namespace ClinicManagement.DAL
                 SoLanSai = (int)dong["SoLanSai"],
                 KhoaDenLuc = dong["KhoaDenLuc"] as DateTime?
             };
+        }
+
+        /// <summary>Bác sĩ đang hoạt động của một khoa. Chỉ có NguoiDungId và HoTen.</summary>
+        public List<NguoiDung> LayBacSiTheoKhoa(int khoaId)
+        {
+            DataTable bang = DbHelper.ExecuteDataTable("dbo.usp_NguoiDung_LayBacSiTheoKhoa",
+                new SqlParameter("@KhoaId", SqlDbType.Int) { Value = khoaId });
+
+            var danhSach = new List<NguoiDung>();
+            foreach (DataRow dong in bang.Rows)
+            {
+                danhSach.Add(new NguoiDung
+                {
+                    NguoiDungId = (int)dong["NguoiDungId"],
+                    HoTen = (string)dong["HoTen"]
+                });
+            }
+            return danhSach;
         }
 
         /// <summary>Trả về giờ hết khóa nếu tài khoản bị khóa, null nếu chưa bị khóa.</summary>

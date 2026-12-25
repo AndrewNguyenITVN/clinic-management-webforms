@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text.RegularExpressions;
 
 namespace ClinicManagement.Infrastructure
 {
@@ -20,6 +21,17 @@ namespace ClinicManagement.Infrastructure
                 tuoi--;
             }
             return tuoi;
+        }
+
+        /// <summary>
+        /// Bỏ khoảng trắng ở hai đầu, gộp nhiều khoảng trắng hoặc xuống dòng thành một dấu cách.
+        /// null thì trả về chuỗi rỗng.
+        /// </summary>
+        public static string GopKhoangTrang(string giaTri)
+        {
+            // Normalize: chữ "ễ" có thể là một ký tự hoặc "e" kèm hai dấu rời, tùy bộ gõ.
+            // Đưa về một ký tự để tìm kiếm khớp và đếm độ dài đúng.
+            return Regex.Replace((giaTri ?? string.Empty).Normalize(), @"\s+", " ").Trim();
         }
 
         /// <summary>Che các số giữa: 0900000123 thành 0900***123.</summary>

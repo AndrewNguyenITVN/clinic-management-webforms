@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using ClinicManagement.DAL;
+using ClinicManagement.Infrastructure;
 using ClinicManagement.Models;
 
 namespace ClinicManagement.Services
@@ -87,23 +88,16 @@ namespace ClinicManagement.Services
         // Đưa dữ liệu về một dạng thống nhất trước khi kiểm tra và lưu.
         private static void ChuanHoa(BenhNhan benhNhan)
         {
-            benhNhan.HoTen = GopKhoangTrang(benhNhan.HoTen);
+            benhNhan.HoTen = DinhDang.GopKhoangTrang(benhNhan.HoTen);
             benhNhan.GioiTinh = (benhNhan.GioiTinh ?? string.Empty).Trim();
             benhNhan.SoDienThoai = (benhNhan.SoDienThoai ?? string.Empty).Trim();
 
             // Hai ô không bắt buộc: bỏ trống thì lưu NULL, không lưu chuỗi rỗng.
-            string diaChi = GopKhoangTrang(benhNhan.DiaChi);
+            string diaChi = DinhDang.GopKhoangTrang(benhNhan.DiaChi);
             benhNhan.DiaChi = diaChi.Length == 0 ? null : diaChi;
 
             string soThe = (benhNhan.SoTheBHYT ?? string.Empty).Trim().ToUpperInvariant();
             benhNhan.SoTheBHYT = soThe.Length == 0 ? null : soThe;
-        }
-
-        // Normalize: chữ "ễ" có thể là một ký tự hoặc "e" kèm hai dấu rời, tùy bộ gõ.
-        // Đưa về một ký tự để tìm kiếm khớp và đếm độ dài đúng.
-        private static string GopKhoangTrang(string giaTri)
-        {
-            return Regex.Replace((giaTri ?? string.Empty).Normalize(), @"\s+", " ").Trim();
         }
 
         // Kiểm tra lại dù trang đã có Validator, vì Service có thể được gọi từ nơi khác,

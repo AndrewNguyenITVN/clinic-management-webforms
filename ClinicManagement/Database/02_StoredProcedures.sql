@@ -165,6 +165,80 @@ BEGIN
 END
 GO
 
+-- Đăng ký khám và cấp số thứ tự trong ngày theo khoa.
+-- @KetQua: 0 thành công, 1 đang có số chưa khám xong ở khoa này (@SoThuTu là số đó),
+--          2 không có bệnh nhân, 3 khoa hoặc bác sĩ không hợp lệ.
+CREATE OR ALTER PROCEDURE dbo.usp_LuotKham_DangKy
+    @BenhNhanId INT,
+    @KhoaId     INT,
+    @BacSiId    INT = NULL,
+    @LyDoKham   NVARCHAR(500),
+    @KetQua     TINYINT OUTPUT,
+    @SoThuTu    INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;    -- có lỗi thì tự rollback cả transaction
+
+    SET @KetQua = 0;
+    SET @SoThuTu = NULL;
+
+    BEGIN TRANSACTION;
+
+    -- Khóa dòng của khoa đến khi COMMIT: người đăng ký sau vào cùng khoa phải chờ ở đây,
+    -- nên không thể đọc cùng một số lớn nhất. Khoa khác là dòng khác, không phải chờ.
+    DECLARE @KhoaDaKhoa INT;
+    SELECT @KhoaDaKhoa = KhoaId
+    FROM dbo.Khoa WITH (UPDLOCK, HOLDLOCK)
+    WHERE KhoaId = @KhoaId;
+
+    -- Lấy giờ sau khi hết chờ và dùng chung cho cả tính số lẫn ghi, để không lệch ngày lúc nửa đêm.
+    DECLARE @BayGio DATETIME2(0) = SYSDATETIME();
+    DECLARE @HomNay DATE = CAST(@BayGio AS DATE);
+    DECLARE @NgayMai DATE = DATEADD(DAY, 1, @HomNay);
+
+    IF @KhoaDaKhoa IS NULL
+       OR (@BacSiId IS NOT NULL AND NOT EXISTS
+          (SELECT 1
+           FROM dbo.NguoiDung nd
+           INNER JOIN dbo.VaiTro vt ON vt.VaiTroId = nd.VaiTroId
+           WHERE nd.NguoiDungId = @BacSiId
+             AND nd.KhoaId = @KhoaId
+             AND nd.DangHoatDong = 1
+             AND vt.TenVaiTro = 'BacSi'))
+        SET @KetQua = 3;
+    ELSE IF NOT EXISTS (SELECT 1 FROM dbo.BenhNhan WHERE BenhNhanId = @BenhNhanId)
+        SET @KetQua = 2;
+    ELSE
+    BEGIN
+        -- 0 chờ khám, 1 đang khám. Đã khám xong hoặc đã hủy thì được đăng ký lại.
+        SELECT TOP (1) @SoThuTu = SoThuTu
+        FROM dbo.LuotKham
+        WHERE BenhNhanId = @BenhNhanId
+          AND KhoaId = @KhoaId
+          AND NgayKham >= @HomNay AND NgayKham < @NgayMai
+          AND TrangThai IN (0, 1)
+        ORDER BY SoThuTu DESC;
+
+        IF @SoThuTu IS NOT NULL
+            SET @KetQua = 1;
+        ELSE
+        BEGIN
+            -- Tính cả lượt đã hủy, để số đã phát cho người này không phát lại cho người khác.
+            SELECT @SoThuTu = ISNULL(MAX(SoThuTu), 0) + 1
+            FROM dbo.LuotKham
+            WHERE KhoaId = @KhoaId
+              AND NgayKham >= @HomNay AND NgayKham < @NgayMai;
+
+            INSERT INTO dbo.LuotKham (BenhNhanId, KhoaId, BacSiId, NgayKham, LyDoKham, TrangThai, SoThuTu)
+            VALUES (@BenhNhanId, @KhoaId, @BacSiId, @BayGio, @LyDoKham, 0, @SoThuTu);
+        END
+    END
+
+    COMMIT TRANSACTION;
+END
+GO
+
 -- Ba số liệu của trang chủ, gộp trong một lần gọi. Không tính lượt đã hủy (TrangThai = 3).
 CREATE OR ALTER PROCEDURE dbo.usp_TrangChu_LaySoLieu
 AS

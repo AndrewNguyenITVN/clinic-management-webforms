@@ -182,6 +182,7 @@
     <Content Include="Site.Master" />
     <Content Include="TiepNhan\BenhNhan.aspx" />
     <Content Include="TiepNhan\BenhNhanSua.aspx" />
+    <Content Include="TiepNhan\DangKyKham.aspx" />
     <Content Include="Web.config" />
     <Content Include="Bundle.config" />
   </ItemGroup>
@@ -205,6 +206,7 @@
     <Compile Include="DAL\BenhNhanRepository.cs" />
     <Compile Include="DAL\DbHelper.cs" />
     <Compile Include="DAL\KhoaRepository.cs" />
+    <Compile Include="DAL\LuotKhamRepository.cs" />
     <Compile Include="DAL\NguoiDungRepository.cs" />
     <Compile Include="DAL\ThongKeRepository.cs" />
     <Compile Include="Default.aspx.cs">
@@ -225,6 +227,7 @@
     <Compile Include="Models\ChiTietDonThuoc.cs" />
     <Compile Include="Models\DonThuoc.cs" />
     <Compile Include="Models\Khoa.cs" />
+    <Compile Include="Models\KetQuaDangKy.cs" />
     <Compile Include="Models\LuotKham.cs" />
     <Compile Include="Models\NguoiDung.cs" />
     <Compile Include="Models\NhatKyTruyCap.cs" />
@@ -236,6 +239,7 @@
     <Compile Include="Services\AuthService.cs" />
     <Compile Include="Services\BenhNhanService.cs" />
     <Compile Include="Services\DuLieuKhongHopLeException.cs" />
+    <Compile Include="Services\LuotKhamService.cs" />
     <Compile Include="Services\ThongKeService.cs" />
     <Compile Include="Site.Master.cs">
       <DependentUpon>Site.Master</DependentUpon>
@@ -252,11 +256,18 @@
       <DependentUpon>BenhNhanSua.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="TiepNhan\DangKyKham.aspx.cs">
+      <DependentUpon>DangKyKham.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="TiepNhan\BenhNhan.aspx.designer.cs">
       <DependentUpon>BenhNhan.aspx</DependentUpon>
     </Compile>
     <Compile Include="TiepNhan\BenhNhanSua.aspx.designer.cs">
       <DependentUpon>BenhNhanSua.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="TiepNhan\DangKyKham.aspx.designer.cs">
+      <DependentUpon>DangKyKham.aspx</DependentUpon>
     </Compile>
   </ItemGroup>
   <ItemGroup>
