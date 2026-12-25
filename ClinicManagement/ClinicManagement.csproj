@@ -180,6 +180,7 @@
     <Content Include="Scripts\WebForms\WebParts.js" />
     <Content Include="Scripts\WebForms\WebUIValidation.js" />
     <Content Include="Site.Master" />
+    <Content Include="TiepNhan\BenhNhan.aspx" />
     <Content Include="Web.config" />
     <Content Include="Bundle.config" />
   </ItemGroup>
@@ -216,6 +217,7 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Infrastructure\AuthHelper.cs" />
+    <Compile Include="Infrastructure\DinhDang.cs" />
     <Compile Include="Infrastructure\PasswordHasher.cs" />
     <Compile Include="Infrastructure\TaiKhoanMau.cs" />
     <Compile Include="Models\BenhNhan.cs" />
@@ -231,6 +233,7 @@
     <Compile Include="Models\VaiTro.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\AuthService.cs" />
+    <Compile Include="Services\BenhNhanService.cs" />
     <Compile Include="Services\ThongKeService.cs" />
     <Compile Include="Site.Master.cs">
       <DependentUpon>Site.Master</DependentUpon>
@@ -239,13 +242,19 @@
     <Compile Include="Site.Master.designer.cs">
       <DependentUpon>Site.Master</DependentUpon>
     </Compile>
+    <Compile Include="TiepNhan\BenhNhan.aspx.cs">
+      <DependentUpon>BenhNhan.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="TiepNhan\BenhNhan.aspx.designer.cs">
+      <DependentUpon>BenhNhan.aspx</DependentUpon>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
     <Folder Include="BaoCao\" />
     <Folder Include="Kham\" />
     <Folder Include="QuanTri\" />
-    <Folder Include="TiepNhan\" />
   </ItemGroup>
   <ItemGroup>
     <None Include="ConnectionStrings.config.sample" />
