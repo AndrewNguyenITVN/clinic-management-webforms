@@ -239,6 +239,126 @@ BEGIN
 END
 GO
 
+-- Các lượt chờ khám và đang khám trong hôm nay, xếp theo số thứ tự.
+-- Ba procedure đọc lượt khám bên dưới: @KhoaId là khoa được phép xem, NULL là mọi khoa (chỉ dành cho admin).
+CREATE OR ALTER PROCEDURE dbo.usp_LuotKham_LayDanhSachCho
+    @KhoaId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @HomNay DATE = CAST(SYSDATETIME() AS DATE);
+
+    SELECT l.LuotKhamId, l.BenhNhanId, l.KhoaId, l.BacSiId, l.NgayKham, l.LyDoKham,
+           l.ChanDoan, l.MaICD, l.TrangThai, l.SoThuTu,
+           bn.MaBN, bn.HoTen AS HoTenBenhNhan, bn.NgaySinh, bn.GioiTinh, bn.SoTheBHYT,
+           k.TenKhoa, bs.HoTen AS TenBacSi
+    FROM dbo.LuotKham l
+    INNER JOIN dbo.BenhNhan bn ON bn.BenhNhanId = l.BenhNhanId
+    INNER JOIN dbo.Khoa k ON k.KhoaId = l.KhoaId
+    LEFT JOIN dbo.NguoiDung bs ON bs.NguoiDungId = l.BacSiId    -- LEFT JOIN: lượt chưa phân bác sĩ vẫn phải hiện
+    WHERE l.NgayKham >= @HomNay AND l.NgayKham < DATEADD(DAY, 1, @HomNay)
+      AND l.TrangThai IN (0, 1)
+      AND (@KhoaId IS NULL OR l.KhoaId = @KhoaId)
+    ORDER BY k.TenKhoa, l.SoThuTu;
+END
+GO
+
+-- Lượt khám của khoa khác thì không trả về dòng nào, giống như không tồn tại.
+CREATE OR ALTER PROCEDURE dbo.usp_LuotKham_LayTheoId
+    @LuotKhamId INT,
+    @KhoaId     INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT l.LuotKhamId, l.BenhNhanId, l.KhoaId, l.BacSiId, l.NgayKham, l.LyDoKham,
+           l.ChanDoan, l.MaICD, l.TrangThai, l.SoThuTu,
+           bn.MaBN, bn.HoTen AS HoTenBenhNhan, bn.NgaySinh, bn.GioiTinh, bn.SoTheBHYT,
+           k.TenKhoa, bs.HoTen AS TenBacSi
+    FROM dbo.LuotKham l
+    INNER JOIN dbo.BenhNhan bn ON bn.BenhNhanId = l.BenhNhanId
+    INNER JOIN dbo.Khoa k ON k.KhoaId = l.KhoaId
+    LEFT JOIN dbo.NguoiDung bs ON bs.NguoiDungId = l.BacSiId
+    WHERE l.LuotKhamId = @LuotKhamId
+      AND (@KhoaId IS NULL OR l.KhoaId = @KhoaId);
+END
+GO
+
+-- 5 lần khám xong gần nhất của bệnh nhân, trừ lượt đang mở.
+CREATE OR ALTER PROCEDURE dbo.usp_LuotKham_LayLichSu
+    @BenhNhanId INT,
+    @BoQuaId    INT,
+    @KhoaId     INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT TOP (5) l.LuotKhamId, l.BenhNhanId, l.KhoaId, l.BacSiId, l.NgayKham, l.LyDoKham,
+           l.ChanDoan, l.MaICD, l.TrangThai, l.SoThuTu,
+           bn.MaBN, bn.HoTen AS HoTenBenhNhan, bn.NgaySinh, bn.GioiTinh, bn.SoTheBHYT,
+           k.TenKhoa, bs.HoTen AS TenBacSi
+    FROM dbo.LuotKham l
+    INNER JOIN dbo.BenhNhan bn ON bn.BenhNhanId = l.BenhNhanId
+    INNER JOIN dbo.Khoa k ON k.KhoaId = l.KhoaId
+    LEFT JOIN dbo.NguoiDung bs ON bs.NguoiDungId = l.BacSiId
+    WHERE l.BenhNhanId = @BenhNhanId
+      AND l.LuotKhamId <> @BoQuaId
+      AND l.TrangThai = 2
+      AND (@KhoaId IS NULL OR l.KhoaId = @KhoaId)
+    ORDER BY l.NgayKham DESC, l.LuotKhamId DESC;
+END
+GO
+
+-- Bác sĩ gọi một lượt đang chờ vào khám và trở thành người phụ trách lượt đó.
+-- Kiểm tra và ghi trong cùng một câu UPDATE: hai bác sĩ gọi cùng lúc thì chỉ một người được.
+-- Không SET NOCOUNT ON để ExecuteNonQuery trả về số dòng đã sửa (0 = không gọi được).
+CREATE OR ALTER PROCEDURE dbo.usp_LuotKham_GoiKham
+    @LuotKhamId INT,
+    @BacSiId    INT
+AS
+BEGIN
+    DECLARE @HomNay DATE = CAST(SYSDATETIME() AS DATE);
+
+    -- Khoa của bác sĩ lấy từ database, không nhận từ trang web.
+    UPDATE l
+    SET TrangThai = 1,
+        BacSiId = @BacSiId
+    FROM dbo.LuotKham l
+    INNER JOIN dbo.NguoiDung nd ON nd.KhoaId = l.KhoaId
+    INNER JOIN dbo.VaiTro vt ON vt.VaiTroId = nd.VaiTroId
+    WHERE l.LuotKhamId = @LuotKhamId
+      AND l.TrangThai = 0
+      AND l.NgayKham >= @HomNay AND l.NgayKham < DATEADD(DAY, 1, @HomNay)
+      AND nd.NguoiDungId = @BacSiId
+      AND nd.DangHoatDong = 1
+      AND vt.TenVaiTro = 'BacSi';
+END
+GO
+
+-- Lưu chẩn đoán. @HoanThanh = 1 thì chuyển sang đã khám, sau đó không sửa được nữa.
+-- Chỉ bác sĩ đang phụ trách lượt khám mới lưu được. Trả về số dòng đã sửa.
+CREATE OR ALTER PROCEDURE dbo.usp_LuotKham_LuuKham
+    @LuotKhamId INT,
+    @BacSiId    INT,
+    @ChanDoan   NVARCHAR(500),
+    @MaICD      VARCHAR(10),
+    @HoanThanh  BIT
+AS
+BEGIN
+    UPDATE l
+    SET ChanDoan = @ChanDoan,
+        MaICD = @MaICD,
+        TrangThai = CASE WHEN @HoanThanh = 1 THEN 2 ELSE 1 END
+    FROM dbo.LuotKham l
+    INNER JOIN dbo.NguoiDung nd ON nd.NguoiDungId = l.BacSiId AND nd.KhoaId = l.KhoaId
+    WHERE l.LuotKhamId = @LuotKhamId
+      AND l.TrangThai = 1
+      AND l.BacSiId = @BacSiId
+      AND nd.DangHoatDong = 1;
+END
+GO
+
 -- Ba số liệu của trang chủ, gộp trong một lần gọi. Không tính lượt đã hủy (TrangThai = 3).
 CREATE OR ALTER PROCEDURE dbo.usp_TrangChu_LaySoLieu
 AS
