@@ -4,27 +4,28 @@ using System.Security.Principal;
 using System.Web;
 using System.Web.Security;
 using ClinicManagement.Models;
+using ClinicManagement.Services;
 
 namespace ClinicManagement.Infrastructure
 {
     /// <summary>Ghi và đọc cookie đăng nhập của Forms Authentication.</summary>
     public static class AuthHelper
     {
+        private const string KhoaNguoiDung = "NguoiDungHienTai";
+
         /// <summary>
-        /// Tạo cookie đăng nhập. UserData có dạng "Id|KhoaId|VaiTro|HoTen", nhờ đó các trang sau
-        /// biết ai đang đăng nhập mà không phải truy vấn database mỗi lần.
+        /// Tạo cookie đăng nhập. Cookie chỉ cho biết là ai (Id) và phiên nào (MaPhien).
+        /// Vai trò và khoa không nằm trong cookie mà đọc từ database ở mỗi request.
         /// </summary>
         public static void TaoCookieDangNhap(HttpContext context, NguoiDung nguoiDung)
         {
-            // HoTen để cuối cùng: nếu có ký tự | thì cũng không làm lệch các phần trước.
-            string userData = string.Join("|",
-                nguoiDung.NguoiDungId, nguoiDung.KhoaId, nguoiDung.TenVaiTro, nguoiDung.HoTen);
+            string userData = nguoiDung.NguoiDungId + "|" + nguoiDung.MaPhien;
 
             DateTime bayGio = DateTime.Now;
             var ticket = new FormsAuthenticationTicket(2, nguoiDung.TenDangNhap, bayGio,
                 bayGio.Add(FormsAuthentication.Timeout), false, userData, FormsAuthentication.FormsCookiePath);
 
-            // Encrypt vừa mã hóa vừa ký, nên người dùng không đọc hay sửa được vai trò trong cookie.
+            // Encrypt vừa mã hóa vừa ký, nên người dùng không sửa được Id trong cookie để giả làm người khác.
             var cookie = new HttpCookie(FormsAuthentication.FormsCookieName, FormsAuthentication.Encrypt(ticket))
             {
                 Path = FormsAuthentication.FormsCookiePath,
@@ -36,30 +37,37 @@ namespace ClinicManagement.Infrastructure
         }
 
         /// <summary>
-        /// Gọi ở mỗi request: đọc vai trò từ ticket và gán vào Context.User,
+        /// Gọi ở mỗi request: đọc vai trò hiện tại từ database và gán vào Context.User,
         /// để User.IsInRole và thẻ authorization trong Web.config dùng được.
+        /// Tài khoản vừa bị khóa hoặc vừa đặt lại mật khẩu thì bị đăng xuất ngay.
         /// </summary>
         public static void GanNguoiDung(HttpContext context)
         {
-            if (context.User == null || !(context.User.Identity is FormsIdentity))
+            var identity = context.User?.Identity as FormsIdentity;
+            if (identity == null)
             {
                 return;     // chưa đăng nhập
             }
 
-            NguoiDung nguoiDung = DocTicket(context);
-            context.User = nguoiDung == null
-                // Ticket sai định dạng thì coi như chưa đăng nhập.
-                ? new GenericPrincipal(new GenericIdentity(string.Empty), new string[0])
-                : new GenericPrincipal(context.User.Identity, new[] { nguoiDung.TenVaiTro });
+            NguoiDung nguoiDung = LayTuCookie(identity);
+            if (nguoiDung == null)
+            {
+                FormsAuthentication.SignOut();      // xóa cookie không còn dùng được
+                context.User = new GenericPrincipal(new GenericIdentity(string.Empty), new string[0]);
+                return;
+            }
+
+            context.User = new GenericPrincipal(identity, new[] { nguoiDung.TenVaiTro });
+            context.Items[KhoaNguoiDung] = nguoiDung;   // Items chỉ sống trong một request
         }
 
         /// <summary>
-        /// Người đang đăng nhập, hoặc null. Chỉ có Id, tên đăng nhập, khoa, vai trò và họ tên
-        /// tại thời điểm đăng nhập.
+        /// Người đang đăng nhập, hoặc null. Có Id, tên đăng nhập, họ tên, vai trò và khoa,
+        /// vừa đọc từ database ở đầu request. Không có hash và salt.
         /// </summary>
         public static NguoiDung LayNguoiDungHienTai()
         {
-            return DocTicket(HttpContext.Current);
+            return HttpContext.Current.Items[KhoaNguoiDung] as NguoiDung;
         }
 
         /// <summary>
@@ -75,30 +83,16 @@ namespace ClinicManagement.Infrastructure
                 && !url.Any(char.IsControl);
         }
 
-        private static NguoiDung DocTicket(HttpContext context)
+        // UserData có dạng "Id|MaPhien". Cookie sai định dạng, hoặc của phiên bản cũ, thì trả về null.
+        private static NguoiDung LayTuCookie(FormsIdentity identity)
         {
-            var identity = context?.User?.Identity as FormsIdentity;
-            if (identity == null)
-            {
-                return null;
-            }
-
-            string[] phan = identity.Ticket.UserData.Split(new[] { '|' }, 4);
+            string[] phan = identity.Ticket.UserData.Split('|');
             int nguoiDungId;
-            if (phan.Length != 4 || !int.TryParse(phan[0], out nguoiDungId))
+            if (phan.Length != 2 || !int.TryParse(phan[0], out nguoiDungId))
             {
                 return null;
             }
-
-            int khoaId;
-            return new NguoiDung
-            {
-                NguoiDungId = nguoiDungId,
-                TenDangNhap = identity.Name,
-                KhoaId = int.TryParse(phan[1], out khoaId) ? khoaId : (int?)null,
-                TenVaiTro = phan[2],
-                HoTen = phan[3]
-            };
+            return new AuthService().LayNguoiDungCuaPhien(nguoiDungId, phan[1]);
         }
     }
 }

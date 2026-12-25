@@ -223,6 +223,8 @@
     <Content Include="Kham\DanhSachCho.aspx" />
     <Content Include="Kham\InDonThuoc.aspx" />
     <Content Include="Kham\KhamBenh.aspx" />
+    <Content Include="QuanTri\NguoiDung.aspx" />
+    <Content Include="QuanTri\Thuoc.aspx" />
     <Content Include="TiepNhan\BenhNhan.aspx" />
     <Content Include="TiepNhan\BenhNhanSua.aspx" />
     <Content Include="TiepNhan\DangKyKham.aspx" />
@@ -290,7 +292,9 @@
     <Compile Include="Services\DuLieuKhongHopLeException.cs" />
     <Compile Include="Services\KhongDuTonKhoException.cs" />
     <Compile Include="Services\LuotKhamService.cs" />
+    <Compile Include="Services\NguoiDungService.cs" />
     <Compile Include="Services\ThongKeService.cs" />
+    <Compile Include="Services\ThuocService.cs" />
     <Compile Include="Services\XuatExcelService.cs" />
     <Compile Include="Site.Master.cs">
       <DependentUpon>Site.Master</DependentUpon>
@@ -327,6 +331,20 @@
     <Compile Include="Kham\KhamBenh.aspx.designer.cs">
       <DependentUpon>KhamBenh.aspx</DependentUpon>
     </Compile>
+    <Compile Include="QuanTri\NguoiDung.aspx.cs">
+      <DependentUpon>NguoiDung.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="QuanTri\NguoiDung.aspx.designer.cs">
+      <DependentUpon>NguoiDung.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="QuanTri\Thuoc.aspx.cs">
+      <DependentUpon>Thuoc.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="QuanTri\Thuoc.aspx.designer.cs">
+      <DependentUpon>Thuoc.aspx</DependentUpon>
+    </Compile>
     <Compile Include="TiepNhan\BenhNhan.aspx.cs">
       <DependentUpon>BenhNhan.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -351,7 +369,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="QuanTri\" />
   </ItemGroup>
   <ItemGroup>
     <None Include="ConnectionStrings.config.sample" />

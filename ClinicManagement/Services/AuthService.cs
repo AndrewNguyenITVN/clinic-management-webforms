@@ -80,6 +80,18 @@ namespace ClinicManagement.Services
             return new KetQuaDangNhap { TrangThai = TrangThaiDangNhap.ThanhCong, NguoiDung = nguoiDung };
         }
 
+        /// <summary>
+        /// Người dùng của một cookie đăng nhập. Trả về null nếu tài khoản không còn, đã bị khóa,
+        /// hoặc đã đặt lại mật khẩu sau khi cookie được tạo.
+        /// </summary>
+        public NguoiDung LayNguoiDungCuaPhien(int nguoiDungId, string maPhien)
+        {
+            NguoiDung nguoiDung = _repository.LayPhien(nguoiDungId);
+            return nguoiDung != null && nguoiDung.DangHoatDong && nguoiDung.MaPhien == maPhien
+                ? nguoiDung
+                : null;
+        }
+
         private static KetQuaDangNhap BiKhoa(DateTime? khoaDenLuc)
         {
             return new KetQuaDangNhap { TrangThai = TrangThaiDangNhap.BiKhoa, KhoaDenLuc = khoaDenLuc };

@@ -370,6 +370,39 @@ BEGIN
 END
 GO
 
+-- Thêm thuốc mới. Không SET NOCOUNT ON để C# biết số dòng: 0 nghĩa là đã có thuốc trùng tên.
+CREATE OR ALTER PROCEDURE dbo.usp_Thuoc_Them
+    @TenThuoc  NVARCHAR(150),
+    @HoatChat  NVARCHAR(150),
+    @DonViTinh NVARCHAR(20),
+    @DonGia    DECIMAL(18,2),
+    @TonKho    INT
+AS
+BEGIN
+    -- Kiểm tra và thêm trong cùng một câu. UPDLOCK, HOLDLOCK: hai người thêm cùng tên một lúc thì người sau phải chờ.
+    INSERT INTO dbo.Thuoc (TenThuoc, HoatChat, DonViTinh, DonGia, TonKho)
+    SELECT @TenThuoc, @HoatChat, @DonViTinh, @DonGia, @TonKho
+    WHERE NOT EXISTS (SELECT 1 FROM dbo.Thuoc WITH (UPDLOCK, HOLDLOCK) WHERE TenThuoc = @TenThuoc);
+END
+GO
+
+-- Sửa đơn giá và tồn kho. @TonKhoCu là số người sửa đang nhìn thấy: nếu kho đã đổi (bác sĩ vừa kê đơn)
+-- thì không ghi gì và trả về 0 dòng, để không đè mất phần vừa trừ.
+CREATE OR ALTER PROCEDURE dbo.usp_Thuoc_CapNhat
+    @ThuocId  INT,
+    @DonGia   DECIMAL(18,2),
+    @TonKho   INT,
+    @TonKhoCu INT
+AS
+BEGIN
+    UPDATE dbo.Thuoc
+    SET DonGia = @DonGia,
+        TonKho = @TonKho
+    WHERE ThuocId = @ThuocId
+      AND TonKho = @TonKhoCu;
+END
+GO
+
 -- Bốn procedure dưới đây phục vụ kê đơn. Ba procedure ghi được C# gọi trong cùng một SqlTransaction,
 -- nên không tự BEGIN/COMMIT: có lỗi ở bước nào thì C# hủy tất cả.
 
@@ -579,6 +612,66 @@ BEGIN
 END
 GO
 
+-- Danh sách cho trang quản trị. Không trả về hash và salt.
+CREATE OR ALTER PROCEDURE dbo.usp_NguoiDung_LayTatCa
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT nd.NguoiDungId, nd.TenDangNhap, nd.HoTen, vt.TenVaiTro, k.TenKhoa, nd.DangHoatDong, nd.KhoaDenLuc
+    FROM dbo.NguoiDung nd
+    INNER JOIN dbo.VaiTro vt ON vt.VaiTroId = nd.VaiTroId
+    LEFT JOIN dbo.Khoa k ON k.KhoaId = nd.KhoaId    -- LEFT JOIN: admin và tiếp nhận không thuộc khoa nào
+    ORDER BY vt.TenVaiTro, nd.TenDangNhap;
+END
+GO
+
+-- Chạy ở mỗi lần mở trang, để tài khoản bị khóa hoặc vừa đổi mật khẩu mất quyền ngay.
+-- MaPhien rút từ salt: đặt lại mật khẩu thì salt đổi, MaPhien đổi theo và cookie cũ không còn khớp.
+CREATE OR ALTER PROCEDURE dbo.usp_NguoiDung_LayPhien
+    @NguoiDungId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT nd.NguoiDungId, nd.TenDangNhap, nd.HoTen, vt.TenVaiTro, nd.KhoaId, nd.DangHoatDong,
+           CONVERT(VARCHAR(16), HASHBYTES('SHA2_256', nd.MatKhauSalt), 2) AS MaPhien
+    FROM dbo.NguoiDung nd
+    INNER JOIN dbo.VaiTro vt ON vt.VaiTroId = nd.VaiTroId
+    WHERE nd.NguoiDungId = @NguoiDungId;
+END
+GO
+
+-- Khóa (0) hoặc mở khóa (1). Mở khóa thì xóa luôn số lần nhập sai. Trả về 0 dòng nếu không có người này.
+CREATE OR ALTER PROCEDURE dbo.usp_NguoiDung_DatTrangThai
+    @NguoiDungId  INT,
+    @DangHoatDong BIT
+AS
+BEGIN
+    UPDATE dbo.NguoiDung
+    SET DangHoatDong = @DangHoatDong,
+        SoLanSai = CASE WHEN @DangHoatDong = 1 THEN 0 ELSE SoLanSai END,
+        KhoaDenLuc = CASE WHEN @DangHoatDong = 1 THEN NULL ELSE KhoaDenLuc END
+    WHERE NguoiDungId = @NguoiDungId;
+END
+GO
+
+-- Đặt mật khẩu mới và bỏ khóa tạm do nhập sai nhiều lần. Trả về 0 dòng nếu không có người này.
+CREATE OR ALTER PROCEDURE dbo.usp_NguoiDung_DatMatKhau
+    @NguoiDungId INT,
+    @MatKhauHash VARBINARY(32),
+    @MatKhauSalt VARBINARY(16)
+AS
+BEGIN
+    UPDATE dbo.NguoiDung
+    SET MatKhauHash = @MatKhauHash,
+        MatKhauSalt = @MatKhauSalt,
+        SoLanSai = 0,
+        KhoaDenLuc = NULL
+    WHERE NguoiDungId = @NguoiDungId;
+END
+GO
+
 -- Dùng khi đăng nhập. Đây là procedure duy nhất trả về hash và salt.
 CREATE OR ALTER PROCEDURE dbo.usp_NguoiDung_LayTheoTenDangNhap
     @TenDangNhap VARCHAR(50)
@@ -587,7 +680,8 @@ BEGIN
     SET NOCOUNT ON;
 
     SELECT nd.NguoiDungId, nd.TenDangNhap, nd.MatKhauHash, nd.MatKhauSalt, nd.HoTen,
-           nd.VaiTroId, vt.TenVaiTro, nd.KhoaId, nd.DangHoatDong, nd.SoLanSai, nd.KhoaDenLuc
+           nd.VaiTroId, vt.TenVaiTro, nd.KhoaId, nd.DangHoatDong, nd.SoLanSai, nd.KhoaDenLuc,
+           CONVERT(VARCHAR(16), HASHBYTES('SHA2_256', nd.MatKhauSalt), 2) AS MaPhien     -- giống usp_NguoiDung_LayPhien
     FROM dbo.NguoiDung nd
     INNER JOIN dbo.VaiTro vt ON vt.VaiTroId = nd.VaiTroId
     WHERE nd.TenDangNhap = @TenDangNhap;

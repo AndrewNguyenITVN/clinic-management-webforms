@@ -17,6 +17,9 @@ namespace ClinicManagement.Infrastructure
         // Đổi số này thì mọi mật khẩu đã lưu sẽ không còn khớp.
         private const int SoVongLap = 100000;
 
+        // 32 ký tự, bỏ i, o, 0, 1 vì dễ đọc nhầm. Đúng 32 vì 256 chia hết cho 32: ký tự nào cũng có cơ hội như nhau.
+        private const string KyTuMatKhau = "abcdefghjklmnpqrstuvwxyz23456789";
+
         /// <summary>Sinh salt mới và trả về hash của mật khẩu. Phải lưu cả hai vào database.</summary>
         public static byte[] BamMatKhau(string matKhau, out byte[] salt)
         {
@@ -33,6 +36,23 @@ namespace ClinicManagement.Infrastructure
             }
 
             return TinhHash(matKhau, salt);
+        }
+
+        /// <summary>Sinh mật khẩu ngẫu nhiên để cấp cho người dùng.</summary>
+        public static string TaoMatKhauNgauNhien(int doDai)
+        {
+            var cacByte = new byte[doDai];
+            using (var boSinhSo = RandomNumberGenerator.Create())
+            {
+                boSinhSo.GetBytes(cacByte);
+            }
+
+            var kyTu = new char[doDai];
+            for (int i = 0; i < doDai; i++)
+            {
+                kyTu[i] = KyTuMatKhau[cacByte[i] % KyTuMatKhau.Length];
+            }
+            return new string(kyTu);
         }
 
         /// <summary>Băm lại mật khẩu vừa nhập với salt đã lưu rồi so với hash đã lưu.</summary>

@@ -11,6 +11,17 @@
     height: 300px;
 }
 
+/* Ô nhập khi sửa trực tiếp trong bảng */
+.o-sua {
+    width: 8rem;
+    margin-left: auto;
+}
+
+/* CheckBox của Web Forms sinh ra thẻ span bọc input và label */
+.o-chon label {
+    margin-left: 0.375rem;
+}
+
 /* Thanh số trang của GridView: Web Forms sinh ra một bảng con nằm trong dòng cuối */
 .phan-trang > td {
     padding: 0.75rem;
