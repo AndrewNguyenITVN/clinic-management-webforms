@@ -13,5 +13,46 @@ namespace ClinicManagement.BaoCao
 
     public partial class TongQuan
     {
+
+        /// <summary>
+        /// txtTuNgay control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtTuNgay;
+
+        /// <summary>
+        /// txtDenNgay control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtDenNgay;
+
+        /// <summary>
+        /// btnXuatExcel control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnXuatExcel;
+
+        /// <summary>
+        /// Master property.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated property.
+        /// </remarks>
+        public new ClinicManagement.SiteMaster Master
+        {
+            get
+            {
+                return ((ClinicManagement.SiteMaster)(base.Master));
+            }
+        }
     }
 }

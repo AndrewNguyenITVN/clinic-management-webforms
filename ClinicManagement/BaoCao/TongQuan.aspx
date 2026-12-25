@@ -1,22 +1,26 @@
 ﻿<%@ Page Title="Báo cáo" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="TongQuan.aspx.cs" Inherits="ClinicManagement.BaoCao.TongQuan" %>
+<%@ MasterType VirtualPath="~/Site.Master" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
     <h1 class="h3 mb-3">Báo cáo</h1>
 
-    <%-- Dùng thẻ HTML thường thay cho control của Web Forms: trang này không postback, mọi việc do bao-cao.js làm --%>
+    <%-- Nút Xem do bao-cao.js xử lý, không postback. Nút Xuất Excel postback, vì trình duyệt cần nhận về một file.
+         ClientIDMode="Static": giữ nguyên id để bao-cao.js tìm được ô ngày --%>
     <div id="baoCao" data-url="<%: ResolveUrl("~/BaoCao/TongQuan.aspx/LaySoLieu") %>">
         <div class="row g-2 align-items-end mb-3">
             <div class="col-6 col-md-3">
-                <label for="txtTuNgay" class="form-label">Từ ngày</label>
-                <input type="date" id="txtTuNgay" class="form-control" value="<%: DateTime.Today.AddDays(-29).ToString("yyyy-MM-dd") %>" />
+                <asp:Label runat="server" AssociatedControlID="txtTuNgay" CssClass="form-label">Từ ngày</asp:Label>
+                <asp:TextBox ID="txtTuNgay" runat="server" ClientIDMode="Static" TextMode="Date" CssClass="form-control" />
             </div>
             <div class="col-6 col-md-3">
-                <label for="txtDenNgay" class="form-label">Đến ngày</label>
-                <input type="date" id="txtDenNgay" class="form-control" value="<%: DateTime.Today.ToString("yyyy-MM-dd") %>" />
+                <asp:Label runat="server" AssociatedControlID="txtDenNgay" CssClass="form-label">Đến ngày</asp:Label>
+                <asp:TextBox ID="txtDenNgay" runat="server" ClientIDMode="Static" TextMode="Date" CssClass="form-control" />
             </div>
             <div class="col-auto">
                 <button type="button" id="btnXem" class="btn btn-primary">Xem</button>
+                <%-- UseSubmitBehavior="false": nhấn Enter trong ô ngày không tự tải file --%>
+                <asp:Button ID="btnXuatExcel" runat="server" Text="Xuất Excel" CssClass="btn btn-outline-primary" UseSubmitBehavior="false" OnClick="btnXuatExcel_Click" />
             </div>
         </div>
 

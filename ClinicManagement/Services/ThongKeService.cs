@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using ClinicManagement.DAL;
 using ClinicManagement.Models;
 
@@ -30,6 +31,16 @@ namespace ClinicManagement.Services
                 TheoKhoa = _repository.LayLuotKhamTheoKhoa(tuNgay, denNgay),
                 TopThuoc = _repository.LayTopThuoc(tuNgay, denNgay)
             };
+        }
+
+        /// <summary>
+        /// Các lượt khám để xuất Excel, cùng cách tính với báo cáo nên số dòng bằng tổng số lượt trên trang.
+        /// Khoảng ngày sai thì ném DuLieuKhongHopLeException.
+        /// </summary>
+        public List<LuotKhamChiTiet> LayDanhSachLuotKham(DateTime tuNgay, DateTime denNgay)
+        {
+            KiemTraKhoangNgay(tuNgay, denNgay);
+            return new LuotKhamRepository().LayTheoKhoangNgay(tuNgay, denNgay);
         }
 
         private static void KiemTraKhoangNgay(DateTime tuNgay, DateTime denNgay)

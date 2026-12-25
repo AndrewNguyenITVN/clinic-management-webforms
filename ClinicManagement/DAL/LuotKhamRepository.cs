@@ -53,6 +53,14 @@ namespace ClinicManagement.DAL
             return danhSach.Count == 0 ? null : danhSach[0];
         }
 
+        /// <summary>Lượt khám của mọi khoa, tính cả hai ngày đầu và cuối, trừ lượt đã hủy.</summary>
+        public List<LuotKhamChiTiet> LayTheoKhoangNgay(DateTime tuNgay, DateTime denNgay)
+        {
+            return ChuyenThanhDanhSach(DbHelper.ExecuteDataTable("dbo.usp_BaoCao_DanhSachLuotKham",
+                new SqlParameter("@TuNgay", SqlDbType.Date) { Value = tuNgay },
+                new SqlParameter("@DenNgay", SqlDbType.Date) { Value = denNgay }));
+        }
+
         /// <summary>5 lần khám xong gần nhất của bệnh nhân, trừ lượt boQuaId.</summary>
         public List<LuotKhamChiTiet> LayLichSu(int benhNhanId, int boQuaId, int? khoaId)
         {

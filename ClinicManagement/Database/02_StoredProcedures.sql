@@ -557,6 +557,28 @@ BEGIN
 END
 GO
 
+-- Danh sách lượt khám để xuất Excel: tính cả hai ngày đầu và cuối, không tính lượt đã hủy (giống các báo cáo trên).
+CREATE OR ALTER PROCEDURE dbo.usp_BaoCao_DanhSachLuotKham
+    @TuNgay  DATE,
+    @DenNgay DATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT l.LuotKhamId, l.BenhNhanId, l.KhoaId, l.BacSiId, l.NgayKham, l.LyDoKham,
+           l.ChanDoan, l.MaICD, l.TrangThai, l.SoThuTu,
+           bn.MaBN, bn.HoTen AS HoTenBenhNhan, bn.NgaySinh, bn.GioiTinh, bn.SoTheBHYT,
+           k.TenKhoa, bs.HoTen AS TenBacSi
+    FROM dbo.LuotKham l
+    INNER JOIN dbo.BenhNhan bn ON bn.BenhNhanId = l.BenhNhanId
+    INNER JOIN dbo.Khoa k ON k.KhoaId = l.KhoaId
+    LEFT JOIN dbo.NguoiDung bs ON bs.NguoiDungId = l.BacSiId    -- LEFT JOIN: lượt chưa phân bác sĩ vẫn phải có
+    WHERE l.NgayKham >= @TuNgay AND l.NgayKham < DATEADD(DAY, 1, @DenNgay)
+      AND l.TrangThai <> 3
+    ORDER BY l.NgayKham, l.LuotKhamId;
+END
+GO
+
 -- Dùng khi đăng nhập. Đây là procedure duy nhất trả về hash và salt.
 CREATE OR ALTER PROCEDURE dbo.usp_NguoiDung_LayTheoTenDangNhap
     @TenDangNhap VARCHAR(50)
