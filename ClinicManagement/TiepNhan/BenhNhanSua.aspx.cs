@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Web.UI;
+using ClinicManagement.Infrastructure;
 using ClinicManagement.Models;
 using ClinicManagement.Services;
 
@@ -73,6 +74,7 @@ namespace ClinicManagement.TiepNhan
                 return;
             }
 
+            NhatKyService.Ghi(NhatKyHanhDong.Xem, NhatKyBang.BenhNhan, benhNhan.BenhNhanId);
             pnlMaBN.Visible = true;
             litMaBN.Text = benhNhan.MaBN;
             txtHoTen.Text = benhNhan.HoTen;
@@ -131,10 +133,12 @@ namespace ClinicManagement.TiepNhan
                 if (LaThemMoi)
                 {
                     _service.Them(benhNhan);
+                    NhatKyService.Ghi(NhatKyHanhDong.Them, NhatKyBang.BenhNhan, benhNhan.BenhNhanId);
                     VeDanhSach("Đã thêm bệnh nhân " + benhNhan.MaBN + ".");
                 }
                 else if (_service.Sua(benhNhan))
                 {
+                    NhatKyService.Ghi(NhatKyHanhDong.Sua, NhatKyBang.BenhNhan, benhNhan.BenhNhanId);
                     VeDanhSach("Đã lưu bệnh nhân " + litMaBN.Text + ".");
                 }
                 else

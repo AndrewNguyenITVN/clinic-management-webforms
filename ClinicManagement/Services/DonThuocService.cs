@@ -51,9 +51,9 @@ namespace ClinicManagement.Services
         /// <summary>
         /// Lưu đơn, các dòng thuốc và trừ kho trong một transaction: hoặc lưu hết, hoặc không lưu gì.
         /// Ném KhongDuTonKhoException nếu thiếu thuốc, DuLieuKhongHopLeException nếu dữ liệu sai
-        /// hoặc bác sĩ không được kê đơn cho lượt khám này.
+        /// hoặc bác sĩ không được kê đơn cho lượt khám này. Trả về mã đơn vừa lưu.
         /// </summary>
-        public void KeDon(int luotKhamId, NguoiDung bacSi, List<ChiTietDonThuoc> cacDong, string loiDan)
+        public int KeDon(int luotKhamId, NguoiDung bacSi, List<ChiTietDonThuoc> cacDong, string loiDan)
         {
             Dictionary<int, Thuoc> danhMuc = LayDanhSachThuoc().ToDictionary(x => x.ThuocId);
             KiemTra(cacDong, danhMuc);
@@ -64,6 +64,7 @@ namespace ClinicManagement.Services
                 throw new DuLieuKhongHopLeException("Lời dặn tối đa " + DoDaiLoiDanToiDa + " ký tự.");
             }
 
+            int maDon = 0;
             DbHelper.ChayTrongTransaction(giaoDich =>
             {
                 int? donThuocId = _donThuocRepository.Them(giaoDich, luotKhamId, bacSi.NguoiDungId,
@@ -90,7 +91,9 @@ namespace ClinicManagement.Services
                 {
                     _donThuocRepository.ThemDong(giaoDich, donThuocId.Value, dong);
                 }
+                maDon = donThuocId.Value;
             });
+            return maDon;
         }
 
         private static void KiemTra(List<ChiTietDonThuoc> cacDong, Dictionary<int, Thuoc> danhMuc)

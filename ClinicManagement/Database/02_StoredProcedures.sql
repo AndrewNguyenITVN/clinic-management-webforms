@@ -612,6 +612,58 @@ BEGIN
 END
 GO
 
+-- Ghi một dòng nhật ký. Thời gian do cột ThoiGian tự lấy giờ của SQL Server.
+CREATE OR ALTER PROCEDURE dbo.usp_NhatKy_Ghi
+    @NguoiDungId  INT,
+    @HanhDong     NVARCHAR(50),
+    @BangLienQuan VARCHAR(50),
+    @BanGhiId     INT = NULL,
+    @DiaChiIP     VARCHAR(45) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.NhatKyTruyCap (NguoiDungId, HanhDong, BangLienQuan, BanGhiId, DiaChiIP)
+    VALUES (@NguoiDungId, @HanhDong, @BangLienQuan, @BanGhiId, @DiaChiIP);
+END
+GO
+
+-- Một trang nhật ký, mới nhất trước, tính cả hai ngày đầu và cuối. @NguoiDungId là NULL thì lấy mọi người.
+CREATE OR ALTER PROCEDURE dbo.usp_NhatKy_TimKiem
+    @NguoiDungId    INT = NULL,
+    @TuNgay         DATE,
+    @DenNgay        DATE,
+    @Trang          INT = 1,
+    @KichThuocTrang INT = 20,
+    @TongSoDong     INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT @TongSoDong = COUNT(*)
+    FROM dbo.NhatKyTruyCap
+    WHERE ThoiGian >= @TuNgay AND ThoiGian < DATEADD(DAY, 1, @DenNgay)
+      AND (@NguoiDungId IS NULL OR NguoiDungId = @NguoiDungId);
+
+    -- BanGhiId trỏ tới bảng nào là tùy BangLienQuan: đơn thuốc -> lượt khám -> bệnh nhân.
+    -- LEFT JOIN: bản ghi không còn thì dòng nhật ký vẫn phải hiện.
+    SELECT nk.NhatKyId, nk.NguoiDungId, nk.HanhDong, nk.BangLienQuan, nk.BanGhiId, nk.ThoiGian, nk.DiaChiIP,
+           nd.TenDangNhap, nd.HoTen AS HoTenNguoiDung, bn.MaBN
+    FROM dbo.NhatKyTruyCap nk
+    INNER JOIN dbo.NguoiDung nd ON nd.NguoiDungId = nk.NguoiDungId
+    LEFT JOIN dbo.DonThuoc dt ON nk.BangLienQuan = 'DonThuoc' AND dt.DonThuocId = nk.BanGhiId
+    LEFT JOIN dbo.LuotKham l
+        ON l.LuotKhamId = CASE nk.BangLienQuan WHEN 'LuotKham' THEN nk.BanGhiId ELSE dt.LuotKhamId END
+    LEFT JOIN dbo.BenhNhan bn
+        ON bn.BenhNhanId = CASE nk.BangLienQuan WHEN 'BenhNhan' THEN nk.BanGhiId ELSE l.BenhNhanId END
+    WHERE nk.ThoiGian >= @TuNgay AND nk.ThoiGian < DATEADD(DAY, 1, @DenNgay)
+      AND (@NguoiDungId IS NULL OR nk.NguoiDungId = @NguoiDungId)
+    ORDER BY nk.ThoiGian DESC, nk.NhatKyId DESC    -- nhiều dòng có thể cùng một giây, nên thêm khóa chính
+    OFFSET (@Trang - 1) * @KichThuocTrang ROWS
+    FETCH NEXT @KichThuocTrang ROWS ONLY;
+END
+GO
+
 -- Danh sách cho trang quản trị. Không trả về hash và salt.
 CREATE OR ALTER PROCEDURE dbo.usp_NguoiDung_LayTatCa
 AS

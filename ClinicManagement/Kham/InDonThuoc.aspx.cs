@@ -35,6 +35,8 @@ namespace ClinicManagement.Kham
                 return;
             }
 
+            NhatKyService.Ghi(NhatKyHanhDong.In, NhatKyBang.DonThuoc, DonThuoc.DonThuocId);
+
             // Hàm này không kiểm tra quyền, nên chỉ gọi sau khi đã chắc người xem được phép.
             DiaChi = new BenhNhanService().LayTheoId(LuotKham.BenhNhanId).DiaChi;
 

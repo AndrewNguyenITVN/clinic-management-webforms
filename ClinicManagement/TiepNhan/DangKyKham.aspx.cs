@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using ClinicManagement.Infrastructure;
 using ClinicManagement.Models;
 using ClinicManagement.Services;
 
@@ -33,6 +34,7 @@ namespace ClinicManagement.TiepNhan
             // Nạp lại khi postback sẽ làm mất lựa chọn; các dòng của DropDownList đã nằm trong ViewState.
             if (!IsPostBack)
             {
+                NhatKyService.Ghi(NhatKyHanhDong.Xem, NhatKyBang.BenhNhan, id);
                 NapKhoa();
                 NapBacSi();
             }

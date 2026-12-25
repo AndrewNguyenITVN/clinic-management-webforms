@@ -224,6 +224,7 @@
     <Content Include="Kham\InDonThuoc.aspx" />
     <Content Include="Kham\KhamBenh.aspx" />
     <Content Include="QuanTri\NguoiDung.aspx" />
+    <Content Include="QuanTri\NhatKy.aspx" />
     <Content Include="QuanTri\Thuoc.aspx" />
     <Content Include="TiepNhan\BenhNhan.aspx" />
     <Content Include="TiepNhan\BenhNhanSua.aspx" />
@@ -255,6 +256,7 @@
     <Compile Include="DAL\LuotKhamRepository.cs" />
     <Compile Include="DAL\ThuocRepository.cs" />
     <Compile Include="DAL\NguoiDungRepository.cs" />
+    <Compile Include="DAL\NhatKyRepository.cs" />
     <Compile Include="DAL\ThongKeRepository.cs" />
     <Compile Include="Default.aspx.cs">
       <DependentUpon>Default.aspx</DependentUpon>
@@ -268,6 +270,7 @@
     </Compile>
     <Compile Include="Infrastructure\AuthHelper.cs" />
     <Compile Include="Infrastructure\DinhDang.cs" />
+    <Compile Include="Infrastructure\NhatKyService.cs" />
     <Compile Include="Infrastructure\PasswordHasher.cs" />
     <Compile Include="Infrastructure\TaiKhoanMau.cs" />
     <Compile Include="Models\BenhNhan.cs" />
@@ -337,6 +340,13 @@
     </Compile>
     <Compile Include="QuanTri\NguoiDung.aspx.designer.cs">
       <DependentUpon>NguoiDung.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="QuanTri\NhatKy.aspx.cs">
+      <DependentUpon>NhatKy.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="QuanTri\NhatKy.aspx.designer.cs">
+      <DependentUpon>NhatKy.aspx</DependentUpon>
     </Compile>
     <Compile Include="QuanTri\Thuoc.aspx.cs">
       <DependentUpon>Thuoc.aspx</DependentUpon>

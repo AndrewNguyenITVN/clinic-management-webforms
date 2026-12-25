@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace ClinicManagement.Infrastructure
@@ -6,6 +7,21 @@ namespace ClinicManagement.Infrastructure
     /// <summary>Các hàm tính toán, định dạng để hiển thị. Không phụ thuộc database hay trang web.</summary>
     public static class DinhDang
     {
+        // Thẻ input type="date" luôn gửi và nhận ngày dạng này, dù trình duyệt hiện kiểu khác.
+        private const string DangOChonNgay = "yyyy-MM-dd";
+
+        /// <summary>Đổi ngày thành chuỗi để gán vào ô TextMode="Date".</summary>
+        public static string GhiOChonNgay(DateTime ngay)
+        {
+            return ngay.ToString(DangOChonNgay, CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>Đọc ngày từ ô TextMode="Date". Trả về false nếu bỏ trống hoặc sai dạng.</summary>
+        public static bool DocOChonNgay(string giaTri, out DateTime ngay)
+        {
+            return DateTime.TryParseExact(giaTri, DangOChonNgay, CultureInfo.InvariantCulture, DateTimeStyles.None, out ngay);
+        }
+
         /// <summary>
         /// Tuổi tròn tại một ngày. Nhận ngày cần tính qua tham số thay vì tự lấy hôm nay,
         /// để kiểm thử được với ngày bất kỳ.

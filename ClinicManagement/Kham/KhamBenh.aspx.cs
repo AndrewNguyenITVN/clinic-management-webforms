@@ -61,6 +61,7 @@ namespace ClinicManagement.Kham
 
             if (!IsPostBack)
             {
+                GhiNhatKyXem();
                 txtChanDoan.Text = LuotKhamDangXem.ChanDoan;
                 txtMaICD.Text = LuotKhamDangXem.MaICD;
                 if (DuocSua)
@@ -184,7 +185,8 @@ namespace ClinicManagement.Kham
 
             try
             {
-                _donThuocService.KeDon(LuotKhamDangXem.LuotKhamId, _nguoiDung, DonTam, txtLoiDan.Text);
+                int donThuocId = _donThuocService.KeDon(LuotKhamDangXem.LuotKhamId, _nguoiDung, DonTam, txtLoiDan.Text);
+                NhatKyService.Ghi(NhatKyHanhDong.Them, NhatKyBang.DonThuoc, donThuocId);
                 Master.HienThongBao("Đã lưu đơn thuốc và trừ kho.", LoaiThongBao.ThanhCong);
             }
             catch (KhongDuTonKhoException loi)
@@ -200,6 +202,16 @@ namespace ClinicManagement.Kham
             // Không chuyển trang, để không mất chẩn đoán đang sửa dở.
             // Nhấn F5 cũng không tạo đơn thứ hai, vì mỗi lượt khám chỉ có một đơn.
             NapLuotKham();
+        }
+
+        // Chỉ ghi lúc mở trang. Mỗi lần bấm nút cũng tải lại hồ sơ, nhưng vẫn là một lần xem.
+        private void GhiNhatKyXem()
+        {
+            NhatKyService.Ghi(NhatKyHanhDong.Xem, NhatKyBang.BenhNhan, LuotKhamDangXem.BenhNhanId);
+            if (_donThuoc != null)
+            {
+                NhatKyService.Ghi(NhatKyHanhDong.Xem, NhatKyBang.DonThuoc, _donThuoc.DonThuocId);
+            }
         }
 
         // Gọi ở mọi request và sau khi lưu, để quyền xem và trạng thái luôn là mới nhất.
@@ -276,6 +288,7 @@ namespace ClinicManagement.Kham
             {
                 if (_service.LuuKham(LuotKhamDangXem.LuotKhamId, _nguoiDung, txtChanDoan.Text, txtMaICD.Text, hoanThanh))
                 {
+                    NhatKyService.Ghi(NhatKyHanhDong.Sua, NhatKyBang.LuotKham, LuotKhamDangXem.LuotKhamId);
                     return true;
                 }
                 BaoKhongLuuDuoc();

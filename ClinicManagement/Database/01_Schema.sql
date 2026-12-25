@@ -174,6 +174,8 @@ CREATE INDEX IX_LuotKham_KhoaId_TrangThai ON dbo.LuotKham (KhoaId, TrangThai);
 CREATE INDEX IX_LuotKham_BenhNhanId_NgayKham ON dbo.LuotKham (BenhNhanId, NgayKham DESC);
 -- Tìm bệnh nhân và kiểm tra trùng số. Không UNIQUE vì cha mẹ có thể dùng chung số cho con.
 CREATE INDEX IX_BenhNhan_SoDienThoai ON dbo.BenhNhan (SoDienThoai);
+-- Nhật ký tăng rất nhanh và luôn được lọc theo khoảng ngày.
+CREATE INDEX IX_NhatKyTruyCap_ThoiGian ON dbo.NhatKyTruyCap (ThoiGian);
 GO
 
 SELECT COUNT(*) AS SoBang FROM sys.tables;

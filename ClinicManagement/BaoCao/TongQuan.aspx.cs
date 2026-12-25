@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Web.Services;
 using System.Web.UI;
+using ClinicManagement.Infrastructure;
 using ClinicManagement.Models;
 using ClinicManagement.Services;
 
@@ -11,21 +11,19 @@ namespace ClinicManagement.BaoCao
     /// <summary>Biểu đồ lượt khám và top thuốc. Chỉ admin vào được (thẻ location BaoCao trong Web.config).</summary>
     public partial class TongQuan : Page
     {
-        private const string DinhDangNgay = "yyyy-MM-dd";   // thẻ input type="date" luôn gửi dạng này
-
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
             {
-                txtTuNgay.Text = DateTime.Today.AddDays(-29).ToString(DinhDangNgay, CultureInfo.InvariantCulture);
-                txtDenNgay.Text = DateTime.Today.ToString(DinhDangNgay, CultureInfo.InvariantCulture);
+                txtTuNgay.Text = DinhDang.GhiOChonNgay(DateTime.Today.AddDays(-29));
+                txtDenNgay.Text = DinhDang.GhiOChonNgay(DateTime.Today);
             }
         }
 
         protected void btnXuatExcel_Click(object sender, EventArgs e)
         {
             DateTime tu, den;
-            if (!DocNgay(txtTuNgay.Text, out tu) || !DocNgay(txtDenNgay.Text, out den))
+            if (!DinhDang.DocOChonNgay(txtTuNgay.Text, out tu) || !DinhDang.DocOChonNgay(txtDenNgay.Text, out den))
             {
                 return;     // không cần báo lỗi ở đây: trang tải lại, bao-cao.js gọi LaySoLieu và hiện đúng lỗi này
             }
@@ -47,6 +45,7 @@ namespace ClinicManagement.BaoCao
             }
 
             byte[] noiDung = new XuatExcelService().TaoFileLuotKham(danhSach);
+            NhatKyService.Ghi(NhatKyHanhDong.XuatExcel, NhatKyBang.LuotKham, null);     // ghi trước khi gửi file
             GuiFile(noiDung, "LuotKham_" + tu.ToString("yyyyMMdd") + "_" + den.ToString("yyyyMMdd") + ".xlsx");
         }
 
@@ -73,7 +72,7 @@ namespace ClinicManagement.BaoCao
         public static object LaySoLieu(string tuNgay, string denNgay)
         {
             DateTime tu, den;
-            if (!DocNgay(tuNgay, out tu) || !DocNgay(denNgay, out den))
+            if (!DinhDang.DocOChonNgay(tuNgay, out tu) || !DinhDang.DocOChonNgay(denNgay, out den))
             {
                 return new { Loi = "Vui lòng chọn đủ từ ngày và đến ngày." };
             }
@@ -88,11 +87,6 @@ namespace ClinicManagement.BaoCao
                 // máy khách ở xa chỉ nhận được một câu lỗi chung bằng tiếng Anh.
                 return new { Loi = loi.Message };
             }
-        }
-
-        private static bool DocNgay(string giaTri, out DateTime ngay)
-        {
-            return DateTime.TryParseExact(giaTri, DinhDangNgay, CultureInfo.InvariantCulture, DateTimeStyles.None, out ngay);
         }
     }
 }
