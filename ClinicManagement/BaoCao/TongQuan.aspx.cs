@@ -87,6 +87,11 @@ namespace ClinicManagement.BaoCao
                 // máy khách ở xa chỉ nhận được một câu lỗi chung bằng tiếng Anh.
                 return new { Loi = loi.Message };
             }
+            catch (Exception loi)
+            {
+                // Lỗi trong WebMethod không đi qua Application_Error, nên phải tự ghi log ở đây.
+                return new { Loi = "Không lấy được số liệu. Mã lỗi: " + Logger.GhiLoi(loi) + "." };
+            }
         }
     }
 }

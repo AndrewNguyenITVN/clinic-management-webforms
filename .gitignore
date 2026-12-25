@@ -427,3 +427,6 @@ FodyWeavers.xsd
 
 # Chuoi ket noi that, chi de tren may
 ConnectionStrings.config
+
+# File log loi, co the chua du lieu
+App_Data/Logs/

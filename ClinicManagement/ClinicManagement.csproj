@@ -161,6 +161,7 @@
     <Content Include="Default.aspx" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
+    <Content Include="Loi.aspx" />
     <Content Include="Scripts\bao-cao.js" />
     <Content Include="Scripts\chart.umd.js" />
     <Content Include="Scripts\bootstrap.bundle.js" />
@@ -270,9 +271,17 @@
     </Compile>
     <Compile Include="Infrastructure\AuthHelper.cs" />
     <Compile Include="Infrastructure\DinhDang.cs" />
+    <Compile Include="Infrastructure\Logger.cs" />
     <Compile Include="Infrastructure\NhatKyService.cs" />
     <Compile Include="Infrastructure\PasswordHasher.cs" />
     <Compile Include="Infrastructure\TaiKhoanMau.cs" />
+    <Compile Include="Loi.aspx.cs">
+      <DependentUpon>Loi.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Loi.aspx.designer.cs">
+      <DependentUpon>Loi.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Models\BenhNhan.cs" />
     <Compile Include="Models\ChiTietDonThuoc.cs" />
     <Compile Include="Models\DongDonThuoc.cs" />
