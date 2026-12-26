@@ -164,6 +164,7 @@
     <Content Include="Loi.aspx" />
     <Content Include="Scripts\bao-cao.js" />
     <Content Include="Scripts\chart.umd.js" />
+    <Content Include="Scripts\cap-nhat-mot-phan.js" />
     <Content Include="Scripts\goi-y-benh-nhan.js" />
     <Content Include="Scripts\bootstrap.bundle.js" />
     <Content Include="Scripts\bootstrap.bundle.min.js" />

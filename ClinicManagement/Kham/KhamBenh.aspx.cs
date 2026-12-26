@@ -140,7 +140,6 @@ namespace ClinicManagement.Kham
             NapThuoc();
             txtSoLuong.Text = string.Empty;
             txtCachDung.Text = string.Empty;
-            ddlThuoc.Focus();   // để nhập tiếp thuốc sau, trang không nhảy lên đầu
         }
 
         // Tên và giá thuốc không cần giữ trong ViewState vì bảng được nạp lại ở mọi request.
@@ -166,7 +165,6 @@ namespace ClinicManagement.Kham
             {
                 int thuocId = int.Parse((string)e.CommandArgument);
                 DonTam = DonTam.Where(x => x.ThuocId != thuocId).ToList();
-                ddlThuoc.Focus();
             }
         }
 

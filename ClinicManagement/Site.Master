@@ -70,11 +70,16 @@
         </nav>
 
         <main class="container py-4 flex-grow-1">
-            <%-- EnableViewState="false": thông báo chỉ hiện một lần, không lặp lại ở lần postback sau --%>
-            <asp:Panel ID="pnlThongBao" runat="server" Visible="false" EnableViewState="false" role="alert">
-                <asp:Literal ID="litThongBao" runat="server" Mode="Encode" EnableViewState="false" />
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
-            </asp:Panel>
+            <%-- UpdatePanel: để trang con có UpdatePanel riêng vẫn hiện được thông báo ở đây khi không tải lại trang --%>
+            <asp:UpdatePanel ID="updThongBao" runat="server">
+                <ContentTemplate>
+                    <%-- EnableViewState="false": thông báo chỉ hiện một lần, không lặp lại ở lần postback sau --%>
+                    <asp:Panel ID="pnlThongBao" runat="server" Visible="false" EnableViewState="false" role="alert">
+                        <asp:Literal ID="litThongBao" runat="server" Mode="Encode" EnableViewState="false" />
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                    </asp:Panel>
+                </ContentTemplate>
+            </asp:UpdatePanel>
 
             <asp:ContentPlaceHolder ID="MainContent" runat="server">
             </asp:ContentPlaceHolder>
