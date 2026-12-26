@@ -115,6 +115,12 @@ namespace ClinicManagement.Services
             return _repository.Sua(benhNhan);
         }
 
+        /// <summary>Đúng dạng số di động Việt Nam, không có khoảng trắng hay dấu chấm. null thì trả về false.</summary>
+        public static bool LaSoDienThoaiHopLe(string soDienThoai)
+        {
+            return soDienThoai != null && KhopToanBo(soDienThoai, MauSoDienThoai);
+        }
+
         // Đưa dữ liệu về một dạng thống nhất trước khi kiểm tra và lưu.
         private static void ChuanHoa(BenhNhan benhNhan)
         {
@@ -146,7 +152,7 @@ namespace ClinicManagement.Services
             {
                 throw new DuLieuKhongHopLeException("Giới tính phải là Nam, Nữ hoặc Khác.");
             }
-            if (!KhopToanBo(benhNhan.SoDienThoai, MauSoDienThoai))
+            if (!LaSoDienThoaiHopLe(benhNhan.SoDienThoai))
             {
                 throw new DuLieuKhongHopLeException("Số điện thoại không phải số di động Việt Nam.");
             }

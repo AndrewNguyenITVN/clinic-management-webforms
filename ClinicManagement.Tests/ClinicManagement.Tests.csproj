@@ -43,6 +43,9 @@
     <Reference Include="System.Core" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="BenhNhanServiceTests.cs" />
+    <Compile Include="DinhDangTests.cs" />
+    <Compile Include="DonThuocServiceTests.cs" />
     <Compile Include="PasswordHasherTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
