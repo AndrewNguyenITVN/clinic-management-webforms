@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Web.Services;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using ClinicManagement.Infrastructure;
 using ClinicManagement.Models;
 using ClinicManagement.Services;
 
@@ -46,6 +48,24 @@ namespace ClinicManagement.TiepNhan
         {
             txtTuKhoa.Text = TuKhoaDangLoc;
             NapDanhSach(e.NewPageIndex);
+        }
+
+        /// <summary>
+        /// goi-y-benh-nhan.js gọi trong lúc người dùng gõ, từ trang này và trang Đăng ký khám.
+        /// Thẻ location TiepNhan trong Web.config chặn cả WebMethod, nên bác sĩ không gọi được.
+        /// </summary>
+        [WebMethod]
+        public static object GoiY(string tuKhoa)
+        {
+            try
+            {
+                return new { DanhSach = new BenhNhanService().GoiY(tuKhoa) };
+            }
+            catch (Exception loi)
+            {
+                // Lỗi trong WebMethod không đi qua Application_Error, nên phải tự ghi log ở đây.
+                return new { Loi = "Không lấy được gợi ý. Mã lỗi: " + Logger.GhiLoi(loi) + "." };
+            }
         }
 
         // GridView đánh số trang từ 0, còn Service đánh số từ 1.

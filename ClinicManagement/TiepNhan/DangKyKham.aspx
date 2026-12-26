@@ -6,11 +6,31 @@
 
     <h1 class="h3 mb-3">Đăng ký khám</h1>
 
+    <%-- Hiện khi chưa chọn bệnh nhân. Ô này là thẻ HTML thường, không có name nên không được gửi khi postback --%>
+    <asp:Panel ID="pnlChonBenhNhan" runat="server" Visible="false">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <%-- goi-y-benh-nhan.js: chọn một gợi ý thì mở trang data-mo-trang kèm mã của người đó --%>
+                <div class="goi-y" data-url="<%: ResolveUrl("~/TiepNhan/BenhNhan.aspx/GoiY") %>" data-mo-trang="<%: ResolveUrl("~/TiepNhan/DangKyKham?benhNhanId=") %>">
+                    <label for="txtTimBenhNhan" class="form-label">Tìm bệnh nhân</label>
+                    <input type="text" id="txtTimBenhNhan" class="form-control" maxlength="100"
+                        placeholder="Họ tên, mã BN hoặc số điện thoại" autocomplete="off" autofocus />
+                </div>
+                <div class="form-text">Gõ từ 2 ký tự rồi chọn trong danh sách gợi ý. Chưa có hồ sơ thì
+                    <a runat="server" href="~/TiepNhan/BenhNhanSua">thêm bệnh nhân</a> trước.</div>
+            </div>
+        </div>
+        <script src="<%: ResolveUrl("~/Scripts/goi-y-benh-nhan.js") %>"></script>
+    </asp:Panel>
+
     <asp:Panel ID="pnlForm" runat="server">
         <%-- In thẳng ra HTML thay vì dùng Label, để thông tin bệnh nhân không nằm trong ViewState --%>
         <div class="card border-0 shadow-sm mb-3">
             <div class="card-body p-4">
-                <h2 class="h5 mb-3"><%: BenhNhanDangKy.HoTen %> <span class="text-muted fw-normal">(<%: BenhNhanDangKy.MaBN %>)</span></h2>
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h2 class="h5 mb-0"><%: BenhNhanDangKy.HoTen %> <span class="text-muted fw-normal">(<%: BenhNhanDangKy.MaBN %>)</span></h2>
+                    <a class="text-nowrap ms-3" runat="server" href="~/TiepNhan/DangKyKham">Chọn bệnh nhân khác</a>
+                </div>
                 <div class="row g-3">
                     <div class="col-6 col-lg-3">
                         <div class="text-muted small">Ngày sinh</div>

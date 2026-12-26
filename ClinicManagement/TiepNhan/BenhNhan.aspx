@@ -5,15 +5,21 @@
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h3 mb-0">Bệnh nhân</h1>
-        <a class="btn btn-success" runat="server" href="~/TiepNhan/BenhNhanSua">Thêm bệnh nhân</a>
+        <div>
+            <a class="btn btn-outline-success" runat="server" href="~/TiepNhan/DangKyKham">Đăng ký khám</a>
+            <a class="btn btn-success" runat="server" href="~/TiepNhan/BenhNhanSua">Thêm bệnh nhân</a>
+        </div>
     </div>
 
     <%-- DefaultButton: nhấn Enter trong ô tìm cũng là bấm nút Tìm --%>
     <asp:Panel ID="pnlTimKiem" runat="server" DefaultButton="btnTim" CssClass="row g-2 mb-3">
+        <%-- goi-y-benh-nhan.js: chọn một gợi ý thì điền mã BN rồi bấm nút Tìm --%>
         <div class="col-md-6 col-lg-5">
-            <asp:Label runat="server" AssociatedControlID="txtTuKhoa" CssClass="visually-hidden">Từ khóa tìm kiếm</asp:Label>
-            <asp:TextBox ID="txtTuKhoa" runat="server" CssClass="form-control" MaxLength="100"
-                placeholder="Họ tên, mã BN hoặc số điện thoại" autocomplete="off" />
+            <div class="goi-y" data-url="<%: ResolveUrl("~/TiepNhan/BenhNhan.aspx/GoiY") %>" data-nut-tim="#<%: btnTim.ClientID %>">
+                <asp:Label runat="server" AssociatedControlID="txtTuKhoa" CssClass="visually-hidden">Từ khóa tìm kiếm</asp:Label>
+                <asp:TextBox ID="txtTuKhoa" runat="server" CssClass="form-control" MaxLength="100"
+                    placeholder="Họ tên, mã BN hoặc số điện thoại" autocomplete="off" />
+            </div>
         </div>
         <div class="col-auto">
             <asp:Button ID="btnTim" runat="server" Text="Tìm" CssClass="btn btn-primary" OnClick="btnTim_Click" />
@@ -52,5 +58,7 @@
             </Columns>
         </asp:GridView>
     </div>
+
+    <script src="<%: ResolveUrl("~/Scripts/goi-y-benh-nhan.js") %>"></script>
 
 </asp:Content>

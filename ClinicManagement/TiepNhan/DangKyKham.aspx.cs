@@ -17,6 +17,13 @@ namespace ClinicManagement.TiepNhan
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Vào thẳng trang này, chưa chọn ai: hiện ô tìm bệnh nhân.
+            if (Request.QueryString["benhNhanId"] == null)
+            {
+                HienOTimBenhNhan();
+                return;
+            }
+
             // Đọc lại ở mọi request, kể cả postback, vì thông tin bệnh nhân không được giữ trong ViewState.
             // Mã không phải số thì id bằng 0; mã trong database bắt đầu từ 1 nên sẽ không tìm thấy.
             int id;
@@ -120,9 +127,15 @@ namespace ClinicManagement.TiepNhan
             ddlBacSi.Enabled = daChonKhoa;
         }
 
-        private void BaoKhongTimThay()
+        private void HienOTimBenhNhan()
         {
             pnlForm.Visible = false;
+            pnlChonBenhNhan.Visible = true;
+        }
+
+        private void BaoKhongTimThay()
+        {
+            HienOTimBenhNhan();
             Master.HienThongBao("Không tìm thấy bệnh nhân.", LoaiThongBao.Loi);
         }
     }

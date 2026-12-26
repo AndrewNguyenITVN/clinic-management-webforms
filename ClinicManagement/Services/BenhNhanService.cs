@@ -12,6 +12,8 @@ namespace ClinicManagement.Services
     {
         private const int DoDaiTuKhoaToiDa = 100;
         private const int KichThuocTrangToiDa = 100;
+        private const int DoDaiTuKhoaGoiYToiThieu = 2;
+        private const int SoGoiYToiDa = 10;
         private const int DoDaiHoTenToiDa = 100;
         private const int DoDaiDiaChiToiDa = 200;
 
@@ -46,6 +48,34 @@ namespace ClinicManagement.Services
             }
 
             return _repository.TimKiem(tuKhoa, trang, kichThuocTrang, out tongSoDong);
+        }
+
+        /// <summary>
+        /// Tối đa 10 bệnh nhân để gợi ý trong lúc gõ. Từ khóa chưa đủ 2 ký tự hoặc quá dài thì trả về danh sách rỗng,
+        /// không báo lỗi, vì người dùng còn đang gõ.
+        /// </summary>
+        public List<GoiYBenhNhan> GoiY(string tuKhoa)
+        {
+            var ketQua = new List<GoiYBenhNhan>();
+            tuKhoa = (tuKhoa ?? string.Empty).Trim();
+            if (tuKhoa.Length < DoDaiTuKhoaGoiYToiThieu || tuKhoa.Length > DoDaiTuKhoaToiDa)
+            {
+                return ketQua;
+            }
+
+            int tongSoDong;     // không dùng tới, gợi ý chỉ cần trang đầu
+            foreach (BenhNhan benhNhan in TimKiem(tuKhoa, 1, SoGoiYToiDa, out tongSoDong))
+            {
+                ketQua.Add(new GoiYBenhNhan
+                {
+                    BenhNhanId = benhNhan.BenhNhanId,
+                    MaBN = benhNhan.MaBN,
+                    HoTen = benhNhan.HoTen,
+                    NgaySinh = benhNhan.NgaySinh.ToString("dd/MM/yyyy"),
+                    SoDienThoai = DinhDang.CheSoDienThoai(benhNhan.SoDienThoai)
+                });
+            }
+            return ketQua;
         }
 
         /// <summary>Trả về null nếu không có bệnh nhân này.</summary>
